@@ -1,0 +1,114 @@
+// Don't forget to tell Prisma about your edits to this file using
+// `yarn rw prisma migrate dev` or `yarn rw prisma db push`.
+// `migrate` is like committing while `push` is for prototyping.
+// Read more about both here:
+// https://www.prisma.io/docs/orm/prisma-migrate
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = "native"
+}
+
+model Practice {
+  id             String             @id @default(cuid())
+  name           String
+  ownerName      String
+  specialty      String
+  location       String
+  launchPhase    String             @default("FOUNDATION")
+  daysToTarget   Int                @default(120)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  payerApps      PayerApplication[]
+  approvalItems  ApprovalItem[]
+  agentRuns      AgentRun[]
+  activityEvents ActivityEvent[]
+}
+
+model AgentDefinition {
+  id               String     @id @default(cuid())
+  slug             String     @unique
+  name             String
+  purpose          String
+  status           String     @default("READY")
+  autonomy         String
+  requiresApproval Boolean    @default(true)
+  model            String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  runs             AgentRun[]
+}
+
+model AgentRun {
+  id                String          @id @default(cuid())
+  practiceId        String
+  agentDefinitionId String
+  status            String          @default("QUEUED")
+  prompt            String
+  result            String?
+  provider          String
+  model             String?
+  externalSessionId String?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime        @default(now())
+  practice          Practice        @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  agentDefinition   AgentDefinition @relation(fields: [agentDefinitionId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId, createdAt])
+  @@index([agentDefinitionId, createdAt])
+}
+
+model PayerApplication {
+  id            String   @id @default(cuid())
+  practiceId    String
+  payerName     String
+  state         String
+  statusLabel   String
+  daysInState   Int      @default(0)
+  expectedDays  Int
+  nextAction    String
+  needsAttention Boolean @default(false)
+  effectiveDate DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  practice      Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+
+  @@unique([practiceId, payerName])
+  @@index([practiceId, needsAttention])
+}
+
+model ApprovalItem {
+  id          String   @id @default(cuid())
+  practiceId  String
+  agentSlug   String
+  title       String
+  summary     String
+  evidence    String
+  confidence  Int
+  priority    String   @default("NORMAL")
+  status      String   @default("PENDING")
+  dueAt       DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  practice    Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId, status, priority])
+}
+
+model ActivityEvent {
+  id         String   @id @default(cuid())
+  practiceId String
+  actor      String
+  action     String
+  detail     String
+  createdAt  DateTime @default(now())
+  practice   Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId, createdAt])
+}
