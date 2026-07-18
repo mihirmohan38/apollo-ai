@@ -1,0 +1,354 @@
+{
+  "id": "SCENARIO-DEMO-NEW-CLINIC",
+  "provenance": "SIMULATED",
+  "fictional": true,
+  "capabilityBoundary": "Scenario fixture only. It does not imply that M2 approvals, submissions, portal actions, claims, or payments are implemented or live.",
+  "baseDate": "2026-04-01",
+  "timezone": "America/Phoenix",
+  "deterministicSeed": 1701,
+  "uiGrouping": {
+    "implementationDiscrepancy": "The current PRD board has five lanes. This normalized fixture has six relationships because AHCCCS enrollment and Mercy Care contracting are distinct.",
+    "medicaidJourneyRelationshipIds": ["REL-DEMO-NEW-AHCCCS", "REL-DEMO-NEW-MERCY"]
+  },
+  "practice": {
+    "id": "PRACTICE-DEMO-NEW",
+    "provenance": "SIMULATED",
+    "displayName": "Fictional Sunrise Family Medicine",
+    "lifecycle": "LAUNCH_COMPLETE",
+    "specialty": "Family Medicine",
+    "selectedLaunchRelationshipIds": [
+      "REL-DEMO-NEW-MEDICARE",
+      "REL-DEMO-NEW-AHCCCS",
+      "REL-DEMO-NEW-BCBSAZ",
+      "REL-DEMO-NEW-UHC",
+      "REL-DEMO-NEW-AETNA",
+      "REL-DEMO-NEW-MERCY"
+    ],
+    "activatedServices": ["NETWORK", "REVENUE_READINESS", "COMPLIANCE", "GROWTH"]
+  },
+  "entities": [
+    {
+      "id": "ENTITY-DEMO-NEW-PLLC",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "provenance": "SIMULATED",
+      "legalName": "Fictional Sunrise Family Medicine PLLC",
+      "type": "ARIZONA_PLLC",
+      "formedAt": "2026-04-03",
+      "ein": "00-DEMO000",
+      "einIssuedAt": "2026-04-04",
+      "organizationNpi": "0000000000",
+      "organizationNpiIssuedAt": "2026-04-06"
+    }
+  ],
+  "providers": [
+    {
+      "id": "PROVIDER-DEMO-NEW-01",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "provenance": "SIMULATED",
+      "fictionalName": "Dr. Demo Founder",
+      "credential": "MD",
+      "specialty": "Family Medicine",
+      "individualNpi": "0000000000",
+      "liveLookupAllowed": false,
+      "caqhId": "CAQH-DEMO-NOT-REAL",
+      "role": "PHYSICIAN_OWNER"
+    }
+  ],
+  "locations": [
+    {
+      "id": "LOCATION-DEMO-NEW-QC",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "provenance": "SIMULATED",
+      "label": "Demo Queen Creek clinic",
+      "address": "000 Demo Way, Suite DEMO, Queen Creek, AZ 00000",
+      "timezone": "America/Phoenix",
+      "serviceLocation": true,
+      "openDate": "2026-06-15"
+    }
+  ],
+  "credentials": [
+    {
+      "id": "LICENSE-DEMO-NEW-AZ",
+      "providerId": "PROVIDER-DEMO-NEW-01",
+      "provenance": "SIMULATED",
+      "kind": "ARIZONA_MEDICAL_LICENSE",
+      "identifier": "AZ-DEMO-MD-0001",
+      "status": "ACTIVE",
+      "issuedAt": "2025-01-01",
+      "expiresAt": "2027-01-01"
+    },
+    {
+      "id": "DEA-DEMO-NEW",
+      "providerId": "PROVIDER-DEMO-NEW-01",
+      "provenance": "SIMULATED",
+      "kind": "DEA_REGISTRATION",
+      "identifier": "DEA-DEMO-NOT-VALID",
+      "status": "ACTIVE",
+      "practiceAddressConfirmed": true,
+      "licensePrerequisiteId": "LICENSE-DEMO-NEW-AZ",
+      "issuedAt": "2026-04-08",
+      "expiresAt": "2029-04-08"
+    },
+    {
+      "id": "CSPMP-DEMO-NEW",
+      "providerId": "PROVIDER-DEMO-NEW-01",
+      "provenance": "SIMULATED",
+      "kind": "ARIZONA_CSPMP_ACCOUNT",
+      "identifier": "CSPMP-DEMO-ONLY",
+      "status": "ACTIVE",
+      "deaPrerequisiteId": "DEA-DEMO-NEW"
+    }
+  ],
+  "malpracticePolicies": [
+    {
+      "id": "MALPRACTICE-DEMO-NEW",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "providerId": "PROVIDER-DEMO-NEW-01",
+      "provenance": "SIMULATED",
+      "carrier": "Demo Mutual Insurance - fictional",
+      "policyNumber": "POLICY-DEMO-0001",
+      "perClaimLimitCents": 100000000,
+      "aggregateLimitCents": 300000000,
+      "effectiveAt": "2026-04-10",
+      "expiresAt": "2027-04-10",
+      "certificateArtifactId": "ARTIFACT-DEMO-NEW-COI"
+    }
+  ],
+  "bankAccounts": [
+    {
+      "id": "BANK-DEMO-NEW-PRACTICE",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "entityId": "ENTITY-DEMO-NEW-PLLC",
+      "provenance": "SIMULATED",
+      "ownerLegalName": "Fictional Sunrise Family Medicine PLLC",
+      "bankName": "Demo Bank - not a financial institution",
+      "routingToken": "ROUTING-DEMO-NOT-VALID",
+      "accountToken": "ACCOUNT-DEMO-NOT-VALID",
+      "providerControlled": true,
+      "apolloNeverPayee": true
+    }
+  ],
+  "contacts": [
+    {
+      "id": "CONTACT-DEMO-NEW-PRACTICE",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "provenance": "SIMULATED",
+      "phone": "+1-000-DEMO-001",
+      "email": "new-clinic@example.invalid",
+      "mailingAddress": "000 Demo Way, Suite DEMO, Queen Creek, AZ 00000"
+    }
+  ],
+  "artifacts": [
+    { "id": "ARTIFACT-DEMO-NEW-ENTITY", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "AZCC L010", "classification": "PUBLIC_FORM", "status": "FICTIONAL_FILLED", "endpoint": "Arizona Corporation Commission", "evidenceIds": ["EVIDENCE-DEMO-NEW-ENTITY"] },
+    { "id": "ARTIFACT-DEMO-NEW-EIN", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "IRS SS-4 / CP-575 result", "classification": "PUBLIC_FORM", "status": "FICTIONAL_RESULT", "endpoint": "IRS", "evidenceIds": ["EVIDENCE-DEMO-NEW-EIN"] },
+    { "id": "ARTIFACT-DEMO-NEW-COI", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "Malpractice certificate", "classification": "PROPRIETARY_DESCRIPTOR", "status": "FICTIONAL_FILLED", "endpoint": "Demo Mutual Insurance", "evidenceIds": ["EVIDENCE-DEMO-NEW-COI"] },
+    { "id": "ARTIFACT-DEMO-NEW-CAQH", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "CAQH Provider Data Profile", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_ATTESTED", "endpoint": "CAQH", "evidenceIds": ["EVIDENCE-DEMO-NEW-CAQH"] },
+    { "id": "ARTIFACT-DEMO-NEW-855I", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "CMS-855I", "classification": "PUBLIC_FORM", "status": "FICTIONAL_SUBMITTED", "endpoint": "PECOS / Noridian JF", "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "ARTIFACT-DEMO-NEW-855B", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "CMS-855B", "classification": "PUBLIC_FORM", "status": "FICTIONAL_SUBMITTED", "endpoint": "PECOS / Noridian JF", "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "ARTIFACT-DEMO-NEW-588", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "CMS-588", "classification": "PUBLIC_FORM", "status": "FICTIONAL_SUBMITTED", "endpoint": "PECOS / Noridian JF", "bankAccountId": "BANK-DEMO-NEW-PRACTICE", "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "ARTIFACT-DEMO-NEW-460", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "CMS-460", "classification": "PUBLIC_FORM", "status": "FICTIONAL_SUBMITTED", "endpoint": "PECOS / Noridian JF", "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "ARTIFACT-DEMO-NEW-APEP-IND", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "APEP individual tutorial-backed descriptor", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_SUBMITTED", "endpoint": "APEP", "evidenceIds": ["EVIDENCE-DEMO-NEW-APEP"] },
+    { "id": "ARTIFACT-DEMO-NEW-APEP-GROUP", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "APEP group tutorial-backed descriptor", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_SUBMITTED", "endpoint": "APEP", "evidenceIds": ["EVIDENCE-DEMO-NEW-APEP"] },
+    { "id": "ARTIFACT-DEMO-NEW-BCBSAZ-REQUEST", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "AZ Blue participation request descriptor", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_SUBMITTED", "endpoint": "AZ Blue credentialing portal", "evidenceIds": ["EVIDENCE-DEMO-NEW-BCBSAZ"] },
+    { "id": "ARTIFACT-DEMO-NEW-UHC-REQUEST", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "UHC Onboard Pro request descriptor", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_SUBMITTED", "endpoint": "Onboard Pro", "evidenceIds": ["EVIDENCE-DEMO-NEW-UHC"] },
+    { "id": "ARTIFACT-DEMO-NEW-AETNA-REQUEST", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "Aetna participation request descriptor", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_SUBMITTED", "endpoint": "Aetna Join the Network", "evidenceIds": ["EVIDENCE-DEMO-NEW-AETNA"] },
+    { "id": "ARTIFACT-DEMO-NEW-MERCY-LOI", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "template": "Mercy Care letter-of-intent descriptor", "classification": "GATED_DESCRIPTOR_ONLY", "status": "FICTIONAL_SUBMITTED", "endpoint": "Mercy Care Network Management", "evidenceIds": ["EVIDENCE-DEMO-NEW-MERCY"] },
+    { "id": "ARTIFACT-DEMO-NEW-TEST-837P", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "template": "837P-like test claim", "classification": "WORKFLOW_SHAPED_NOT_VALID_X12", "status": "ACCEPTED_TEST", "endpoint": "Demo clearinghouse", "evidenceIds": ["EVIDENCE-DEMO-NEW-TEST-CLAIM"] }
+  ],
+  "evidence": [
+    { "id": "EVIDENCE-DEMO-NEW-ENTITY", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional AZCC filing receipt", "source": "Scenario simulator", "strength": "VERIFIED", "verifiedAt": "2026-04-03T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-EIN", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional EIN confirmation", "source": "Scenario simulator", "strength": "VERIFIED", "verifiedAt": "2026-04-04T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-COI", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional malpractice COI", "source": "Scenario simulator", "strength": "VERIFIED", "verifiedAt": "2026-04-10T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-CAQH", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional CAQH attestation receipt", "source": "Scenario simulator, not CAQH", "strength": "VERIFIED", "verifiedAt": "2026-04-28T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-PECOS", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional PECOS submission and PTAN response", "source": "Payer simulator, not CMS", "strength": "VERIFIED", "verifiedAt": "2026-06-01T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-APEP", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional APEP application and Provider ID response", "source": "Payer simulator, not AHCCCS", "strength": "VERIFIED", "verifiedAt": "2026-06-25T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-BCBSAZ", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional AZ Blue status trail", "source": "Payer simulator, not AZ Blue", "strength": "VERIFIED", "verifiedAt": "2026-07-10T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-UHC", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional UHC status trail", "source": "Payer simulator, not UHC", "strength": "VERIFIED", "verifiedAt": "2026-06-30T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-AETNA", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional Aetna status trail", "source": "Payer simulator, not Aetna", "strength": "VERIFIED", "verifiedAt": "2026-07-15T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-MERCY", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional Mercy Care contract trail", "source": "Payer simulator, not Mercy Care", "strength": "VERIFIED", "verifiedAt": "2026-07-17T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-TEST-CLAIM", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "Fictional 277CA-like acceptance", "source": "Revenue simulator", "strength": "VERIFIED", "verifiedAt": "2026-06-03T10:00:00.000Z" },
+    { "id": "EVIDENCE-DEMO-NEW-NPPES-SHAPE", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "NPPES result-shape fixture; lookup disabled for fake NPI", "source": "Fixture generator", "strength": "UNKNOWN", "verifiedAt": null },
+    { "id": "EVIDENCE-DEMO-NEW-LEIE-SHAPE", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "label": "LEIE result-shape fixture; no live identity claim", "source": "Fixture generator", "strength": "UNKNOWN", "verifiedAt": null }
+  ],
+  "verifications": [
+    { "id": "VERIFY-DEMO-NEW-NPPES", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "provenance": "SIMULATED", "source": "NPPES_RESULT_SHAPE", "status": "DEMO_NOT_RUN", "liveLookupAllowed": false, "evidenceIds": ["EVIDENCE-DEMO-NEW-NPPES-SHAPE"] },
+    { "id": "VERIFY-DEMO-NEW-LEIE", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "provenance": "SIMULATED", "source": "OIG_LEIE_RESULT_SHAPE", "status": "DEMO_NOT_RUN", "liveLookupAllowed": false, "evidenceIds": ["EVIDENCE-DEMO-NEW-LEIE-SHAPE"] },
+    { "id": "VERIFY-DEMO-NEW-SAM", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "provenance": "SIMULATED", "source": "SAM_RESULT_SHAPE", "status": "NOT_CONFIGURED", "liveLookupAllowed": false, "evidenceIds": [] }
+  ],
+  "delegatedAccess": [
+    { "id": "ACCESS-DEMO-NEW-IA", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "system": "CMS I&A", "seatModel": "APOLLO_THIRD_PARTY_ORG_SURROGATE", "status": "ACTIVE", "personalCredentialSharing": false, "authorizedByApprovalId": "APPROVAL-DEMO-NEW-S2", "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "ACCESS-DEMO-NEW-CAQH", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "system": "CAQH Practice Manager Module", "seatModel": "APOLLO_OWN_DELEGATED_SEAT", "status": "ACTIVE", "personalCredentialSharing": false, "authorizedByApprovalId": "APPROVAL-DEMO-NEW-S3", "evidenceIds": ["EVIDENCE-DEMO-NEW-CAQH"] },
+    { "id": "ACCESS-DEMO-NEW-APEP", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "system": "APEP", "seatModel": "DOMAIN_ADMIN_OWN_USER_ID", "status": "ACTIVE", "personalCredentialSharing": false, "authorizedByApprovalId": "APPROVAL-DEMO-NEW-S4", "evidenceIds": ["EVIDENCE-DEMO-NEW-APEP"] },
+    { "id": "ACCESS-DEMO-NEW-AZBLUE", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "system": "AZ Blue", "seatModel": "CONSULTANT_AUTHORIZATION_ON_FILE", "status": "ACTIVE", "personalCredentialSharing": false, "authorizedByApprovalId": "APPROVAL-DEMO-NEW-S4", "evidenceIds": ["EVIDENCE-DEMO-NEW-BCBSAZ"] },
+    { "id": "ACCESS-DEMO-NEW-AVAILITY", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "system": "Availity", "seatModel": "BILLING_SERVICE_ORGANIZATION_LINK", "status": "ACTIVE", "personalCredentialSharing": false, "authorizedByApprovalId": "APPROVAL-DEMO-NEW-S4", "evidenceIds": ["EVIDENCE-DEMO-NEW-TEST-CLAIM"] },
+    { "id": "ACCESS-DEMO-NEW-CEDI", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "system": "Noridian CEDI", "seatModel": "THIRD_PARTY_VENDOR_SUBMITTER", "status": "ACTIVE", "personalCredentialSharing": false, "authorizedByApprovalId": "APPROVAL-DEMO-NEW-F3", "evidenceIds": ["EVIDENCE-DEMO-NEW-TEST-CLAIM"] }
+  ],
+  "coverageProfiles": [
+    { "id": "PROFILE-DEMO-NEW-CAQH", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "provenance": "SIMULATED", "system": "CAQH", "status": "COMPLETE_ATTESTED", "attestedAt": "2026-04-28T10:00:00.000Z", "reaattestDueAt": "2026-08-26T10:00:00.000Z", "authorizedPayerIds": ["PAYER-DEMO-BCBSAZ", "PAYER-DEMO-UHC", "PAYER-DEMO-AETNA", "PAYER-DEMO-MERCY"], "artifactIds": ["ARTIFACT-DEMO-NEW-CAQH"] },
+    { "id": "PROFILE-DEMO-NEW-PECOS", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "provenance": "SIMULATED", "system": "PECOS", "status": "APPROVED", "artifactIds": ["ARTIFACT-DEMO-NEW-855I", "ARTIFACT-DEMO-NEW-855B", "ARTIFACT-DEMO-NEW-588", "ARTIFACT-DEMO-NEW-460"] },
+    { "id": "PROFILE-DEMO-NEW-APEP", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "provenance": "SIMULATED", "system": "APEP", "status": "APPROVED", "providerProgramId": "AHCCCS-DEMO-PROVIDER-ID", "providerIdIssuedAt": "2026-06-25T10:00:00.000Z", "artifactIds": ["ARTIFACT-DEMO-NEW-APEP-IND", "ARTIFACT-DEMO-NEW-APEP-GROUP"] }
+  ],
+  "payerRelationships": [
+    {
+      "id": "REL-DEMO-NEW-MEDICARE", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "locationId": "LOCATION-DEMO-NEW-QC", "payerId": "PAYER-DEMO-MEDICARE", "provenance": "SIMULATED", "product": "Medicare Part B", "credentialingState": "APPROVED", "contractState": "PARTICIPATING_AGREEMENT_ACTIVE", "loadState": "LOADED_ACTIVE", "effectiveDate": "2026-06-01", "applicationCompleteAt": "2026-05-01T09:00:00.000Z", "artifactIds": ["ARTIFACT-DEMO-NEW-855I", "ARTIFACT-DEMO-NEW-855B", "ARTIFACT-DEMO-NEW-588", "ARTIFACT-DEMO-NEW-460"],
+      "statusHistory": [
+        { "id": "TRANSITION-DEMO-NEW-MED-01", "provenance": "SIMULATED", "fromState": "NOT_STARTED", "toState": "DATA_GATHERING", "at": "2026-04-12T09:00:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-MED-02", "provenance": "SIMULATED", "fromState": "DATA_GATHERING", "toState": "SUBMITTED", "at": "2026-05-01T09:00:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-MED-03", "provenance": "SIMULATED", "fromState": "SUBMITTED", "toState": "UNDER_REVIEW", "at": "2026-05-06T09:00:00.000Z", "actor": "PAYER-DEMO-MEDICARE" },
+        { "id": "TRANSITION-DEMO-NEW-MED-04", "provenance": "SIMULATED", "fromState": "UNDER_REVIEW", "toState": "LOADED_ACTIVE", "at": "2026-06-01T09:00:00.000Z", "actor": "PAYER-DEMO-MEDICARE" }
+      ]
+    },
+    {
+      "id": "REL-DEMO-NEW-AHCCCS", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "locationId": "LOCATION-DEMO-NEW-QC", "payerId": "PAYER-DEMO-AHCCCS", "provenance": "SIMULATED", "product": "Arizona Medicaid enrollment", "credentialingState": "APPROVED", "contractState": "NOT_APPLICABLE_GOVERNMENT_ENROLLMENT", "loadState": "LOADED_ACTIVE", "effectiveDate": "2026-06-25", "applicationCompleteAt": "2026-05-02T09:00:00.000Z", "artifactIds": ["ARTIFACT-DEMO-NEW-APEP-IND", "ARTIFACT-DEMO-NEW-APEP-GROUP"],
+      "statusHistory": [
+        { "id": "TRANSITION-DEMO-NEW-AHC-01", "provenance": "SIMULATED", "fromState": "NOT_STARTED", "toState": "DATA_GATHERING", "at": "2026-04-12T09:05:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-AHC-02", "provenance": "SIMULATED", "fromState": "DATA_GATHERING", "toState": "SUBMITTED", "at": "2026-05-02T09:00:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-AHC-03", "provenance": "SIMULATED", "fromState": "SUBMITTED", "toState": "UNDER_REVIEW", "at": "2026-05-09T09:00:00.000Z", "actor": "PAYER-DEMO-AHCCCS" },
+        { "id": "TRANSITION-DEMO-NEW-AHC-04", "provenance": "SIMULATED", "fromState": "UNDER_REVIEW", "toState": "LOADED_ACTIVE", "at": "2026-06-25T09:00:00.000Z", "actor": "PAYER-DEMO-AHCCCS" }
+      ]
+    },
+    {
+      "id": "REL-DEMO-NEW-BCBSAZ", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "locationId": "LOCATION-DEMO-NEW-QC", "payerId": "PAYER-DEMO-BCBSAZ", "provenance": "SIMULATED", "product": "Commercial medical", "credentialingState": "APPROVED", "contractState": "COUNTERSIGNED", "loadState": "LOADED_ACTIVE", "effectiveDate": "2026-07-10", "applicationCompleteAt": "2026-05-05T09:00:00.000Z", "artifactIds": ["ARTIFACT-DEMO-NEW-BCBSAZ-REQUEST"], "contractId": "CONTRACT-DEMO-NEW-BCBSAZ", "informationRequestIds": ["INFOREQ-DEMO-NEW-BCBSAZ-COI"],
+      "statusHistory": [
+        { "id": "TRANSITION-DEMO-NEW-BCB-01", "provenance": "SIMULATED", "fromState": "NOT_STARTED", "toState": "DATA_GATHERING", "at": "2026-04-12T09:10:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-02", "provenance": "SIMULATED", "fromState": "DATA_GATHERING", "toState": "SUBMITTED", "at": "2026-05-05T09:00:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-03", "provenance": "SIMULATED", "fromState": "SUBMITTED", "toState": "UNDER_REVIEW", "at": "2026-05-15T09:00:00.000Z", "actor": "PAYER-DEMO-BCBSAZ" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-04", "provenance": "SIMULATED", "fromState": "UNDER_REVIEW", "toState": "INFO_REQUESTED", "at": "2026-05-30T09:00:00.000Z", "actor": "PAYER-DEMO-BCBSAZ" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-05", "provenance": "SIMULATED", "fromState": "INFO_REQUESTED", "toState": "UNDER_REVIEW", "at": "2026-06-01T09:00:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-06", "provenance": "SIMULATED", "fromState": "UNDER_REVIEW", "toState": "CONTRACT_OFFERED", "at": "2026-06-20T09:00:00.000Z", "actor": "PAYER-DEMO-BCBSAZ" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-07", "provenance": "SIMULATED", "fromState": "CONTRACT_OFFERED", "toState": "SIGNED", "at": "2026-06-22T09:00:00.000Z", "actor": "PROVIDER-DEMO-NEW-01" },
+        { "id": "TRANSITION-DEMO-NEW-BCB-08", "provenance": "SIMULATED", "fromState": "SIGNED", "toState": "LOADED_ACTIVE", "at": "2026-07-10T09:00:00.000Z", "actor": "PAYER-DEMO-BCBSAZ" }
+      ]
+    },
+    {
+      "id": "REL-DEMO-NEW-UHC", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "locationId": "LOCATION-DEMO-NEW-QC", "payerId": "PAYER-DEMO-UHC", "provenance": "SIMULATED", "product": "Commercial medical", "credentialingState": "APPROVED", "contractState": "COUNTERSIGNED", "loadState": "LOADED_ACTIVE", "effectiveDate": "2026-06-30", "applicationCompleteAt": "2026-05-05T09:05:00.000Z", "artifactIds": ["ARTIFACT-DEMO-NEW-UHC-REQUEST"], "contractId": "CONTRACT-DEMO-NEW-UHC",
+      "statusHistory": [
+        { "id": "TRANSITION-DEMO-NEW-UHC-01", "provenance": "SIMULATED", "fromState": "NOT_STARTED", "toState": "DATA_GATHERING", "at": "2026-04-12T09:15:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-UHC-02", "provenance": "SIMULATED", "fromState": "DATA_GATHERING", "toState": "SUBMITTED", "at": "2026-05-05T09:05:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-UHC-03", "provenance": "SIMULATED", "fromState": "SUBMITTED", "toState": "CONTRACT_OFFERED", "at": "2026-06-10T09:00:00.000Z", "actor": "PAYER-DEMO-UHC" },
+        { "id": "TRANSITION-DEMO-NEW-UHC-04", "provenance": "SIMULATED", "fromState": "CONTRACT_OFFERED", "toState": "SIGNED", "at": "2026-06-12T09:00:00.000Z", "actor": "PROVIDER-DEMO-NEW-01" },
+        { "id": "TRANSITION-DEMO-NEW-UHC-05", "provenance": "SIMULATED", "fromState": "SIGNED", "toState": "LOADED_ACTIVE", "at": "2026-06-30T09:00:00.000Z", "actor": "PAYER-DEMO-UHC" }
+      ]
+    },
+    {
+      "id": "REL-DEMO-NEW-AETNA", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "locationId": "LOCATION-DEMO-NEW-QC", "payerId": "PAYER-DEMO-AETNA", "provenance": "SIMULATED", "product": "Commercial medical", "credentialingState": "APPROVED", "contractState": "COUNTERSIGNED", "loadState": "LOADED_ACTIVE", "effectiveDate": "2026-07-15", "applicationCompleteAt": "2026-05-05T09:10:00.000Z", "artifactIds": ["ARTIFACT-DEMO-NEW-AETNA-REQUEST"], "contractId": "CONTRACT-DEMO-NEW-AETNA",
+      "statusHistory": [
+        { "id": "TRANSITION-DEMO-NEW-AET-01", "provenance": "SIMULATED", "fromState": "NOT_STARTED", "toState": "DATA_GATHERING", "at": "2026-04-12T09:20:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-AET-02", "provenance": "SIMULATED", "fromState": "DATA_GATHERING", "toState": "SUBMITTED", "at": "2026-05-05T09:10:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-AET-03", "provenance": "SIMULATED", "fromState": "SUBMITTED", "toState": "CONTRACT_OFFERED", "at": "2026-06-25T09:00:00.000Z", "actor": "PAYER-DEMO-AETNA" },
+        { "id": "TRANSITION-DEMO-NEW-AET-04", "provenance": "SIMULATED", "fromState": "CONTRACT_OFFERED", "toState": "SIGNED", "at": "2026-06-27T09:00:00.000Z", "actor": "PROVIDER-DEMO-NEW-01" },
+        { "id": "TRANSITION-DEMO-NEW-AET-05", "provenance": "SIMULATED", "fromState": "SIGNED", "toState": "LOADED_ACTIVE", "at": "2026-07-15T09:00:00.000Z", "actor": "PAYER-DEMO-AETNA" }
+      ]
+    },
+    {
+      "id": "REL-DEMO-NEW-MERCY", "practiceId": "PRACTICE-DEMO-NEW", "providerId": "PROVIDER-DEMO-NEW-01", "locationId": "LOCATION-DEMO-NEW-QC", "payerId": "PAYER-DEMO-MERCY", "provenance": "SIMULATED", "product": "AHCCCS Complete Care MCO", "credentialingState": "APPROVED", "contractState": "COUNTERSIGNED", "loadState": "LOADED_ACTIVE", "effectiveDate": "2026-07-17", "applicationCompleteAt": "2026-06-26T09:00:00.000Z", "ahcccsPrerequisiteProfileId": "PROFILE-DEMO-NEW-APEP", "artifactIds": ["ARTIFACT-DEMO-NEW-MERCY-LOI"], "contractId": "CONTRACT-DEMO-NEW-MERCY",
+      "statusHistory": [
+        { "id": "TRANSITION-DEMO-NEW-MCY-01", "provenance": "SIMULATED", "fromState": "NOT_STARTED", "toState": "DATA_GATHERING", "at": "2026-06-25T10:05:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-MCY-02", "provenance": "SIMULATED", "fromState": "DATA_GATHERING", "toState": "SUBMITTED", "at": "2026-06-26T09:00:00.000Z", "actor": "AGENT-DEMO-CREDENTIALING" },
+        { "id": "TRANSITION-DEMO-NEW-MCY-03", "provenance": "SIMULATED", "fromState": "SUBMITTED", "toState": "CONTRACT_OFFERED", "at": "2026-07-10T09:00:00.000Z", "actor": "PAYER-DEMO-MERCY" },
+        { "id": "TRANSITION-DEMO-NEW-MCY-04", "provenance": "SIMULATED", "fromState": "CONTRACT_OFFERED", "toState": "SIGNED", "at": "2026-07-12T09:00:00.000Z", "actor": "PROVIDER-DEMO-NEW-01" },
+        { "id": "TRANSITION-DEMO-NEW-MCY-05", "provenance": "SIMULATED", "fromState": "SIGNED", "toState": "LOADED_ACTIVE", "at": "2026-07-17T09:00:00.000Z", "actor": "PAYER-DEMO-MERCY" }
+      ]
+    }
+  ],
+  "informationRequests": [
+    {
+      "id": "INFOREQ-DEMO-NEW-BCBSAZ-COI",
+      "practiceId": "PRACTICE-DEMO-NEW",
+      "relationshipId": "REL-DEMO-NEW-BCBSAZ",
+      "provenance": "SIMULATED",
+      "requestedAt": "2026-05-30T09:00:00.000Z",
+      "reason": "Fictional payer could not locate the COI",
+      "currentCustodian": "APOLLO_AGENT",
+      "authorizedActor": "APOLLO_STAFF",
+      "resolvedAt": "2026-06-01T09:00:00.000Z",
+      "artifactIds": ["ARTIFACT-DEMO-NEW-COI"],
+      "evidenceIds": ["EVIDENCE-DEMO-NEW-COI"],
+      "approvalId": "APPROVAL-DEMO-NEW-F9"
+    }
+  ],
+  "contracts": [
+    { "id": "CONTRACT-DEMO-NEW-BCBSAZ", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-BCBSAZ", "provenance": "SIMULATED", "classification": "PROPRIETARY_DESCRIPTOR_ONLY", "offerReceivedAt": "2026-06-20T09:00:00.000Z", "physicianDecision": "ACCEPT", "signedAt": "2026-06-22T09:00:00.000Z", "countersignedAt": "2026-06-24T09:00:00.000Z", "loadedAt": "2026-07-10T09:00:00.000Z", "approvalId": "APPROVAL-DEMO-NEW-F10", "rateSampleId": "RATE-DEMO-NEW-BCBSAZ" },
+    { "id": "CONTRACT-DEMO-NEW-UHC", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-UHC", "provenance": "SIMULATED", "classification": "PROPRIETARY_DESCRIPTOR_ONLY", "offerReceivedAt": "2026-06-10T09:00:00.000Z", "physicianDecision": "ACCEPT", "signedAt": "2026-06-12T09:00:00.000Z", "countersignedAt": "2026-06-15T09:00:00.000Z", "loadedAt": "2026-06-30T09:00:00.000Z", "approvalId": "APPROVAL-DEMO-NEW-F11", "rateSampleId": "RATE-DEMO-NEW-UHC" },
+    { "id": "CONTRACT-DEMO-NEW-AETNA", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-AETNA", "provenance": "SIMULATED", "classification": "PROPRIETARY_DESCRIPTOR_ONLY", "offerReceivedAt": "2026-06-25T09:00:00.000Z", "physicianDecision": "COUNTER_THEN_ACCEPT", "signedAt": "2026-06-27T09:00:00.000Z", "countersignedAt": "2026-07-01T09:00:00.000Z", "loadedAt": "2026-07-15T09:00:00.000Z", "approvalId": "APPROVAL-DEMO-NEW-F12", "rateSampleId": "RATE-DEMO-NEW-AETNA" },
+    { "id": "CONTRACT-DEMO-NEW-MERCY", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-MERCY", "provenance": "SIMULATED", "classification": "PROPRIETARY_DESCRIPTOR_ONLY", "offerReceivedAt": "2026-07-10T09:00:00.000Z", "physicianDecision": "ACCEPT", "signedAt": "2026-07-12T09:00:00.000Z", "countersignedAt": "2026-07-14T09:00:00.000Z", "loadedAt": "2026-07-17T09:00:00.000Z", "approvalId": "APPROVAL-DEMO-NEW-F13", "rateSampleId": "RATE-DEMO-NEW-MERCY" }
+  ],
+  "rateSamples": [
+    { "id": "RATE-DEMO-NEW-BCBSAZ", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "relationshipId": "REL-DEMO-NEW-BCBSAZ", "sourceLabel": "MOCKED sampled benchmark", "messengerModelOnly": true, "offerPercentOfMedicarePfs": 108, "codeSystemId": "CODESYSTEM-DEMO-CPT-HCPCS", "codeIds": ["CODE-DEMO-CPT-99203", "CODE-DEMO-CPT-99213", "CODE-DEMO-CPT-99214"] },
+    { "id": "RATE-DEMO-NEW-UHC", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "relationshipId": "REL-DEMO-NEW-UHC", "sourceLabel": "MOCKED sampled benchmark", "messengerModelOnly": true, "offerPercentOfMedicarePfs": 112, "codeSystemId": "CODESYSTEM-DEMO-CPT-HCPCS", "codeIds": ["CODE-DEMO-CPT-99203", "CODE-DEMO-CPT-99213", "CODE-DEMO-CPT-99214"] },
+    { "id": "RATE-DEMO-NEW-AETNA", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "relationshipId": "REL-DEMO-NEW-AETNA", "sourceLabel": "MOCKED sampled benchmark", "messengerModelOnly": true, "offerPercentOfMedicarePfs": 106, "codeSystemId": "CODESYSTEM-DEMO-CPT-HCPCS", "codeIds": ["CODE-DEMO-CPT-99203", "CODE-DEMO-CPT-99213", "CODE-DEMO-CPT-99214"] },
+    { "id": "RATE-DEMO-NEW-MERCY", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "relationshipId": "REL-DEMO-NEW-MERCY", "sourceLabel": "MOCKED sampled benchmark", "messengerModelOnly": true, "offerPercentOfMedicarePfs": 104, "codeSystemId": "CODESYSTEM-DEMO-CPT-HCPCS", "codeIds": ["CODE-DEMO-CPT-99203", "CODE-DEMO-CPT-99213", "CODE-DEMO-CPT-99214"] }
+  ],
+  "directories": [
+    { "id": "DIRECTORY-DEMO-NEW-MEDICARE", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-MEDICARE", "locationId": "LOCATION-DEMO-NEW-QC", "provenance": "SIMULATED", "status": "VERIFIED", "lastVerifiedAt": "2026-07-15T09:00:00.000Z", "acceptingNewPatients": true, "panelCapacity": 2000, "currentPanel": 12 },
+    { "id": "DIRECTORY-DEMO-NEW-AHCCCS", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-AHCCCS", "locationId": "LOCATION-DEMO-NEW-QC", "provenance": "SIMULATED", "status": "VERIFIED", "lastVerifiedAt": "2026-07-15T09:00:00.000Z", "acceptingNewPatients": true, "panelCapacity": 2000, "currentPanel": 8 },
+    { "id": "DIRECTORY-DEMO-NEW-BCBSAZ", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-BCBSAZ", "locationId": "LOCATION-DEMO-NEW-QC", "provenance": "SIMULATED", "status": "VERIFIED", "lastVerifiedAt": "2026-07-16T09:00:00.000Z", "acceptingNewPatients": true, "panelCapacity": 2000, "currentPanel": 4 },
+    { "id": "DIRECTORY-DEMO-NEW-UHC", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-UHC", "locationId": "LOCATION-DEMO-NEW-QC", "provenance": "SIMULATED", "status": "VERIFIED", "lastVerifiedAt": "2026-07-16T09:00:00.000Z", "acceptingNewPatients": true, "panelCapacity": 2000, "currentPanel": 6 },
+    { "id": "DIRECTORY-DEMO-NEW-AETNA", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-AETNA", "locationId": "LOCATION-DEMO-NEW-QC", "provenance": "SIMULATED", "status": "VERIFIED", "lastVerifiedAt": "2026-07-17T09:00:00.000Z", "acceptingNewPatients": true, "panelCapacity": 2000, "currentPanel": 2 },
+    { "id": "DIRECTORY-DEMO-NEW-MERCY", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-MERCY", "locationId": "LOCATION-DEMO-NEW-QC", "provenance": "SIMULATED", "status": "VERIFIED", "lastVerifiedAt": "2026-07-18T09:00:00.000Z", "acceptingNewPatients": true, "panelCapacity": 2000, "currentPanel": 0, "assignmentAlgorithmNote": "Arizona ranked auto-assignment algorithm is not published; only documented eligibility inputs are modeled." }
+  ],
+  "revenueReadiness": {
+    "id": "REVENUE-READY-DEMO-NEW",
+    "practiceId": "PRACTICE-DEMO-NEW",
+    "provenance": "DERIVED",
+    "ready": true,
+    "derivedFromIds": ["CONNECTION-DEMO-NEW-CLEARINGHOUSE", "CONNECTION-DEMO-NEW-EDI", "CONNECTION-DEMO-NEW-ERA", "CONNECTION-DEMO-NEW-EFT", "AUTH-DEMO-NEW-CLAIM-CERT", "TESTCLAIM-DEMO-NEW-001"],
+    "connections": [
+      { "id": "CONNECTION-DEMO-NEW-CLEARINGHOUSE", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "kind": "CLEARINGHOUSE", "vendor": "Demo Clearinghouse - fictional", "status": "ACTIVE", "accessId": "ACCESS-DEMO-NEW-AVAILITY" },
+      { "id": "CONNECTION-DEMO-NEW-EDI", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "kind": "837P_EDI", "status": "ENROLLED", "accessIds": ["ACCESS-DEMO-NEW-AVAILITY", "ACCESS-DEMO-NEW-CEDI"] },
+      { "id": "CONNECTION-DEMO-NEW-ERA", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "kind": "835_ERA", "status": "ENROLLED", "accessId": "ACCESS-DEMO-NEW-AVAILITY" },
+      { "id": "CONNECTION-DEMO-NEW-EFT", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "kind": "EFT", "status": "ENROLLED", "bankAccountId": "BANK-DEMO-NEW-PRACTICE", "apolloNeverPayee": true }
+    ],
+    "authorizations": [
+      { "id": "AUTH-DEMO-NEW-CLAIM-CERT", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "kind": "STANDING_CLAIM_CERTIFICATION", "status": "ACTIVE", "authorizedActor": "PHYSICIAN", "approvalId": "APPROVAL-DEMO-NEW-S4", "perClaimSignatureRequired": false }
+    ],
+    "testClaims": [
+      { "id": "TESTCLAIM-DEMO-NEW-001", "practiceId": "PRACTICE-DEMO-NEW", "relationshipId": "REL-DEMO-NEW-MEDICARE", "provenance": "SIMULATED", "artifactId": "ARTIFACT-DEMO-NEW-TEST-837P", "status": "ACCEPTED", "submittedAt": "2026-06-03T09:00:00.000Z", "acceptedAt": "2026-06-03T09:01:00.000Z", "evidenceIds": ["EVIDENCE-DEMO-NEW-TEST-CLAIM"] }
+    ]
+  },
+  "approvals": [
+    { "id": "APPROVAL-DEMO-NEW-S1", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "S1", "title": "Create CMS I&A account", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-04-05T09:00:00.000Z", "reasonCode": "IDENTITY_BOUND_ACTION", "originalOutput": "Guide provider through fictional I&A setup", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "APPROVAL-DEMO-NEW-S2", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "S2", "title": "Approve Apollo I&A surrogacy", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-04-05T09:20:00.000Z", "reasonCode": "DELEGATED_ACCESS", "originalOutput": "Approve fictional third-party-org connection", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "APPROVAL-DEMO-NEW-S3", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "S3", "title": "Create CAQH account", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-04-05T09:30:00.000Z", "reasonCode": "IDENTITY_BOUND_ACTION", "originalOutput": "Guide fictional CAQH setup", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-CAQH"] },
+    { "id": "APPROVAL-DEMO-NEW-S4", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "S4", "title": "Sign onboarding authorization packet", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-04-05T09:40:00.000Z", "reasonCode": "LEGAL_AUTHORIZATION", "originalOutput": "Fictional BAA, W-9, LOA, and AZ Blue authorization packet", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-ENTITY"] },
+    { "id": "APPROVAL-DEMO-NEW-F1", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F1", "title": "Sign CMS-855I certification", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-05-01T08:40:00.000Z", "reasonCode": "NON_DELEGABLE_SIGNATURE", "originalOutput": "Fictional assembled CMS-855I", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "APPROVAL-DEMO-NEW-F2", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F2", "title": "Sign CMS-855B as authorized official", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-05-01T08:45:00.000Z", "reasonCode": "LEGAL_SIGNATURE", "originalOutput": "Fictional assembled CMS-855B", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "APPROVAL-DEMO-NEW-F3", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F3", "title": "Sign CMS-588 EFT", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-05-01T08:50:00.000Z", "reasonCode": "PAYMENT_DESTINATION", "originalOutput": "Provider-controlled demo account", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "APPROVAL-DEMO-NEW-F4", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F4", "title": "Sign CMS-460 participation election", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-05-01T08:55:00.000Z", "reasonCode": "PARTICIPATION_ELECTION", "originalOutput": "Participating selection", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS"] },
+    { "id": "APPROVAL-DEMO-NEW-F5", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F5", "title": "Attest APEP individual application", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-05-02T08:50:00.000Z", "reasonCode": "PROVIDER_ATTESTATION", "originalOutput": "Fictional APEP individual data", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-APEP"] },
+    { "id": "APPROVAL-DEMO-NEW-F6", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F6", "title": "Attest APEP group application", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-05-02T08:55:00.000Z", "reasonCode": "OWNER_ATTESTATION", "originalOutput": "Fictional APEP group data", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-APEP"] },
+    { "id": "APPROVAL-DEMO-NEW-F7", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F7", "title": "Attest CAQH profile", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-04-28T09:55:00.000Z", "reasonCode": "FIRST_PERSON_ATTESTATION", "originalOutput": "Fictional CAQH profile diff", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-CAQH"] },
+    { "id": "APPROVAL-DEMO-NEW-F9", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F9", "title": "AZ Blue credentialing attestation", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "EDITED", "decidedAt": "2026-05-05T08:55:00.000Z", "reasonCode": "DOCUMENT_REFERENCE_CORRECTED", "originalOutput": "COI listed as pending upload", "correctedOutput": "COI already bound; attach ARTIFACT-DEMO-NEW-COI", "evidenceIds": ["EVIDENCE-DEMO-NEW-COI"], "evalRecordId": "EVAL-DEMO-NEW-F9" },
+    { "id": "APPROVAL-DEMO-NEW-F10", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F10", "title": "Sign AZ Blue participation agreement", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-06-22T09:00:00.000Z", "reasonCode": "CONTRACT_AND_RATE_DECISION", "originalOutput": "Accept sampled fictional offer", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-BCBSAZ"] },
+    { "id": "APPROVAL-DEMO-NEW-F11", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F11", "title": "Sign UHC participation agreement", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-06-12T09:00:00.000Z", "reasonCode": "CONTRACT_AND_RATE_DECISION", "originalOutput": "Accept sampled fictional offer", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-UHC"] },
+    { "id": "APPROVAL-DEMO-NEW-F12", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F12", "title": "Sign Aetna participation agreement", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "EDITED", "decidedAt": "2026-06-27T09:00:00.000Z", "reasonCode": "RATE_COUNTER_AUTHORIZED", "originalOutput": "Accept initial sampled fictional offer", "correctedOutput": "Send one messenger-model counter, then accept fictional revised offer", "evidenceIds": ["EVIDENCE-DEMO-NEW-AETNA"], "evalRecordId": "EVAL-DEMO-NEW-F12" },
+    { "id": "APPROVAL-DEMO-NEW-F13", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "touchId": "F13", "title": "Sign Mercy Care contract", "authorizedActor": "PHYSICIAN", "currentCustodian": "PHYSICIAN", "decision": "APPROVED", "decidedAt": "2026-07-12T09:00:00.000Z", "reasonCode": "CONTRACT_AND_RATE_DECISION", "originalOutput": "Accept sampled fictional offer", "correctedOutput": null, "evidenceIds": ["EVIDENCE-DEMO-NEW-MERCY"] }
+  ],
+  "evalRecords": [
+    { "id": "EVAL-DEMO-NEW-F9", "practiceId": "PRACTICE-DEMO-NEW", "approvalId": "APPROVAL-DEMO-NEW-F9", "provenance": "DERIVED", "agentId": "AGENT-DEMO-CREDENTIALING", "input": "Assemble AZ Blue request", "originalOutput": "COI pending", "correctedOutput": "COI attached", "reasonCode": "DOCUMENT_REFERENCE_CORRECTED", "actor": "PHYSICIAN", "createdAt": "2026-05-05T08:55:00.000Z" },
+    { "id": "EVAL-DEMO-NEW-F12", "practiceId": "PRACTICE-DEMO-NEW", "approvalId": "APPROVAL-DEMO-NEW-F12", "provenance": "DERIVED", "agentId": "AGENT-DEMO-CONTRACTING", "input": "Review fictional Aetna offer", "originalOutput": "Accept", "correctedOutput": "Counter once, then accept", "reasonCode": "RATE_COUNTER_AUTHORIZED", "actor": "PHYSICIAN", "createdAt": "2026-06-27T09:00:00.000Z" }
+  ],
+  "workItems": [
+    { "id": "WORK-DEMO-NEW-CAQH-REATT", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "domain": "NETWORK", "title": "Prepare CAQH re-attestation", "state": "SCHEDULED", "currentCustodian": "APOLLO_AGENT", "nextAuthorizedActor": "PHYSICIAN", "authorizedActor": "PHYSICIAN", "agentId": "AGENT-DEMO-CREDENTIALING", "dueAt": "2026-08-26T10:00:00.000Z", "requiresApproval": true, "approvalReason": "F8 recurring first-person attestation; excluded from the headline 16", "artifactIds": ["ARTIFACT-DEMO-NEW-CAQH"], "evidenceIds": ["EVIDENCE-DEMO-NEW-CAQH"], "approvalDecision": "NOT_YET_REQUESTED" },
+    { "id": "WORK-DEMO-NEW-MERCY-LOAD", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "domain": "NETWORK", "title": "Mercy Care load confirmation", "state": "COMPLETED", "currentCustodian": "EXTERNAL_PARTY", "nextAuthorizedActor": "APOLLO_STAFF", "authorizedActor": "APOLLO_STAFF", "externalPartyId": "PAYER-DEMO-MERCY", "agentId": "AGENT-DEMO-CREDENTIALING", "dueAt": "2026-07-17T09:00:00.000Z", "requiresApproval": false, "artifactIds": ["ARTIFACT-DEMO-NEW-MERCY-LOI"], "evidenceIds": ["EVIDENCE-DEMO-NEW-MERCY"], "approvalDecision": "NOT_REQUIRED" },
+    { "id": "WORK-DEMO-NEW-TEST-CLAIM", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "domain": "REVENUE", "title": "Validate first test claim", "state": "COMPLETED", "currentCustodian": "APOLLO_AGENT", "nextAuthorizedActor": "APOLLO_STAFF", "authorizedActor": "APOLLO_STAFF", "agentId": "AGENT-DEMO-CODING", "requiresApproval": false, "artifactIds": ["ARTIFACT-DEMO-NEW-TEST-837P"], "evidenceIds": ["EVIDENCE-DEMO-NEW-TEST-CLAIM"], "approvalDecision": "NOT_REQUIRED" },
+    { "id": "WORK-DEMO-NEW-CLIA", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "PROTOTYPE_DUMMY", "domain": "COMPLIANCE", "title": "Decide whether point-of-care testing needs a CLIA waiver", "state": "PROTOTYPE_REVIEW", "currentCustodian": "PHYSICIAN", "nextAuthorizedActor": "PHYSICIAN", "authorizedActor": "PHYSICIAN", "agentId": "AGENT-DEMO-COMPLIANCE", "requiresApproval": true, "approvalReason": "Practice scope decision", "artifactIds": [], "evidenceIds": [], "approvalDecision": "PENDING", "prototypeNotice": "Sample workflow; Apollo is not connected to a filing system." }
+  ],
+  "activityHistory": [
+    { "id": "ACTIVITY-DEMO-NEW-001", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "at": "2026-04-03T10:00:00.000Z", "actor": "AGENT-DEMO-CHIEF", "action": "Foundation graph created", "evidenceIds": ["EVIDENCE-DEMO-NEW-ENTITY"] },
+    { "id": "ACTIVITY-DEMO-NEW-002", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "at": "2026-04-28T10:00:00.000Z", "actor": "PROVIDER-DEMO-NEW-01", "action": "Fictional CAQH profile attested", "evidenceIds": ["EVIDENCE-DEMO-NEW-CAQH"] },
+    { "id": "ACTIVITY-DEMO-NEW-003", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "at": "2026-05-30T09:00:00.000Z", "actor": "PAYER-DEMO-BCBSAZ", "action": "Fictional COI information request", "evidenceIds": ["EVIDENCE-DEMO-NEW-BCBSAZ"] },
+    { "id": "ACTIVITY-DEMO-NEW-004", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "at": "2026-06-03T09:01:00.000Z", "actor": "AGENT-DEMO-CODING", "action": "Test 837P-like record accepted", "evidenceIds": ["EVIDENCE-DEMO-NEW-TEST-CLAIM"] },
+    { "id": "ACTIVITY-DEMO-NEW-005", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "at": "2026-06-03T09:02:00.000Z", "actor": "AGENT-DEMO-CHIEF", "action": "Can-open gate satisfied with Medicare active", "evidenceIds": ["EVIDENCE-DEMO-NEW-PECOS", "EVIDENCE-DEMO-NEW-TEST-CLAIM"] },
+    { "id": "ACTIVITY-DEMO-NEW-006", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "at": "2026-07-18T09:00:00.000Z", "actor": "AGENT-DEMO-CHIEF", "action": "Launch selected set complete; ongoing mode activated", "evidenceIds": ["EVIDENCE-DEMO-NEW-MERCY", "EVIDENCE-DEMO-NEW-AETNA"] }
+  ],
+  "snapshots": [
+    { "id": "SNAPSHOT-DEMO-NEW-FOUNDATION", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "asOf": "2026-04-12T10:00:00.000Z", "beat": "FOUNDATION_COMPLETE", "lifecycle": "LAUNCH", "headline": "Practice graph ready; identity-bound setup complete", "activeRelationshipIds": [], "physicianDecisionIds": [], "workItemIds": [] },
+    { "id": "SNAPSHOT-DEMO-NEW-READY", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "asOf": "2026-04-28T10:00:00.000Z", "beat": "READY_TO_SUBMIT", "lifecycle": "LAUNCH", "headline": "Artifacts assembled from fictional facts; live lookups disabled for demo NPI", "activeRelationshipIds": [], "physicianDecisionIds": ["APPROVAL-DEMO-NEW-F1", "APPROVAL-DEMO-NEW-F2", "APPROVAL-DEMO-NEW-F3", "APPROVAL-DEMO-NEW-F4", "APPROVAL-DEMO-NEW-F5", "APPROVAL-DEMO-NEW-F6", "APPROVAL-DEMO-NEW-F9"], "workItemIds": [] },
+    { "id": "SNAPSHOT-DEMO-NEW-OUTSIDE", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "asOf": "2026-05-15T10:00:00.000Z", "beat": "APPLICATIONS_SUBMITTED", "lifecycle": "LAUNCH", "headline": "Outside organizations own the next move", "activeRelationshipIds": [], "physicianDecisionIds": [], "workItemIds": [] },
+    { "id": "SNAPSHOT-DEMO-NEW-INFO", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "asOf": "2026-05-30T10:00:00.000Z", "beat": "INFO_REQUESTED", "lifecycle": "LAUNCH", "headline": "AZ Blue asks for the fictional COI", "activeRelationshipIds": [], "physicianDecisionIds": [], "workItemIds": [], "informationRequestIds": ["INFOREQ-DEMO-NEW-BCBSAZ-COI"] },
+    { "id": "SNAPSHOT-DEMO-NEW-CAN-OPEN", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "asOf": "2026-06-03T09:02:00.000Z", "beat": "CAN_OPEN", "lifecycle": "ONGOING_AVAILABLE", "headline": "Medicare active, directory and panel valid, revenue ready, test claim accepted", "activeRelationshipIds": ["REL-DEMO-NEW-MEDICARE"], "physicianDecisionIds": [], "workItemIds": ["WORK-DEMO-NEW-TEST-CLAIM"], "derivedFromIds": ["REL-DEMO-NEW-MEDICARE", "DIRECTORY-DEMO-NEW-MEDICARE", "REVENUE-READY-DEMO-NEW", "TESTCLAIM-DEMO-NEW-001"] },
+    { "id": "SNAPSHOT-DEMO-NEW-CONTRACTS", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "SIMULATED", "asOf": "2026-06-25T10:00:00.000Z", "beat": "CONTRACT_DECISIONS", "lifecycle": "LAUNCH_AND_ONGOING", "headline": "Physician owns sampled rate and signature decisions", "activeRelationshipIds": ["REL-DEMO-NEW-MEDICARE", "REL-DEMO-NEW-AHCCCS"], "physicianDecisionIds": ["APPROVAL-DEMO-NEW-F10", "APPROVAL-DEMO-NEW-F11", "APPROVAL-DEMO-NEW-F12", "APPROVAL-DEMO-NEW-F13"], "workItemIds": [] },
+    { "id": "SNAPSHOT-DEMO-NEW-COMPLETE", "practiceId": "PRACTICE-DEMO-NEW", "provenance": "DERIVED", "asOf": "2026-07-18T09:00:00.000Z", "beat": "LAUNCH_COMPLETE", "lifecycle": "ONGOING", "headline": "All six normalized relationships active; Medicaid may render as one grouped journey", "activeRelationshipIds": ["REL-DEMO-NEW-MEDICARE", "REL-DEMO-NEW-AHCCCS", "REL-DEMO-NEW-BCBSAZ", "REL-DEMO-NEW-UHC", "REL-DEMO-NEW-AETNA", "REL-DEMO-NEW-MERCY"], "physicianDecisionIds": ["WORK-DEMO-NEW-CLIA"], "workItemIds": ["WORK-DEMO-NEW-CAQH-REATT", "WORK-DEMO-NEW-CLIA"], "derivedFromIds": ["REL-DEMO-NEW-MEDICARE", "REL-DEMO-NEW-AHCCCS", "REL-DEMO-NEW-BCBSAZ", "REL-DEMO-NEW-UHC", "REL-DEMO-NEW-AETNA", "REL-DEMO-NEW-MERCY"] }
+  ]
+}

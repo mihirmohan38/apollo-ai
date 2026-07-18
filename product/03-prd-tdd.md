@@ -21,11 +21,11 @@ One user: **the physician-founder** (Dr. persona, already "authenticated"). One 
 │  (chief-of-staff     │  5 payer state machines · SLA clocks    │
 │  thread; tutorial-   │  Medicare │ AHCCCS │ BCBSAZ │ UHC │ Aetna│
 │  mode narration;     │  ──────────────────────────────────────│
-│  approval cards      │  TOUCH METER: "3 of 16 touches done —   │
+│  approval cards      │  TOUCH METER: "3 of 15 touches done —   │
 │  render inline)      │   12 min of your time so far"           │
 └──────────────────────┴─────────────────────────────────────────┘
 ```
-- **Chat rail** = the primary surface. The agent narrates in tutorial mode (every action explains *why* — "your CAQH attestation unlocks these four payers"), asks intake questions, and surfaces **approval cards** inline (approve / edit / reject).
+- **Chat rail** = the primary surface. The agent narrates in tutorial mode (every action explains *why* — "your CAQH attestation unlocks these three commercial lanes"), asks intake questions, and surfaces **approval cards** inline (approve / edit / reject).
 - **Payer board** = the money shot. One column per payer, states advancing against **statutory SLA clocks (AZ SB 1291: 60-day credential + 30-day load from COMPLETE)**.
 - **Touch meter** = the headline stat, made visceral: physician time spent vs. everything Apollo did.
 
@@ -37,7 +37,7 @@ No auth, no settings, no navigation. One practice, one scenario, hard-coded pers
 3. **Assembly**: agent fills the CAQH profile + CMS-855I/855B/588/460 + APEP + BCBSAZ/UHC/Aetna requests from the graph — each rendered as a **live artifact preview** (the actual form fields, filled).
 4. **The touches**: approval cards arrive in the chat rail — "Sign your Medicare package (4 signatures, one sitting)," "Check the APEP attestation box," "Attest CAQH." Physician taps through. **An edit on any card is visibly logged as an eval record** — the flywheel, demonstrated on screen.
 5. **Submission + time-lapse**: mocked submits fire; a **"advance time" control** compresses weeks into seconds; clocks tick; states advance; **one payer throws `INFO_REQUESTED`** → card → resolved → resumes.
-6. **Contracts land**: rate panel shows offer vs. Medicare-benchmark (messenger-model-safe framing visible); physician e-signs ×4; board goes green: **IN-NETWORK. Panel opens. 16 touches, 91 minutes.**
+6. **Contracts land**: rate panel shows offer vs. Medicare-benchmark (messenger-model-safe framing visible); physician e-signs the three commercial contracts represented in the current board; all five active lanes go green: **IN-NETWORK. Panel opens. 15 touches, ~84 minutes.** Mercy Care contracting is a deferred downstream flow after the AHCCCS Provider ID and is not counted in this review build.
 
 ### 1.4 What's real vs. mocked (honesty ledger — shown in the UI footer)
 | Element | Status |
@@ -111,7 +111,7 @@ Branches: INFO_REQUESTED → (card) → UNDER_REVIEW · DENIED · CLOSED_PANEL
 ```
 Transitions: `{from, event, to, guard?}` in one TS map. Every transition timestamped (sim clock) with SLA target; **SB 1291 clocks (60d credential / 30d load) start at `SUBMITTED` with a COMPLETE application** — the UI badge says exactly that. Medicare/AHCCCS use their own published timelines (15–90d / ~60d) — no statutory clock, labeled as such.
 
-**Payer-specific touch gates (from product/01):** Medicare: F1–F4 before submit · AHCCCS: F5–F6 · CAQH: F7 gates all four commercial · BCBSAZ: S4 attestation form + F9 · contracts: F10–F13 gate `SIGNED`. Setup touches S1–S4 appear once in onboarding as cards ("identity ceremony" is simulated with a labeled mock card — real I&A signup is out of demo scope).
+**Payer-specific touch gates (from product/01):** Medicare: F1–F4 before submit · AHCCCS: F5–F6 · CAQH: F7 gates the three commercial lanes represented in the current board · BCBSAZ: S4 attestation form + F9 · contracts: F10–F12 gate `SIGNED`. Setup touches S1–S4 appear once in onboarding as cards ("identity ceremony" is simulated with a labeled mock card — real I&A signup is out of demo scope). **F13 (Mercy Care contract signature) remains part of the broader execution map but is deferred here because Mercy Care contracting depends on the AHCCCS Provider ID and has no state-machine lane in M0/M1.**
 
 ### 2.4 Data model (SQLite, 6 tables)
 ```sql
@@ -150,3 +150,15 @@ scheduled_events(id, app_id, at_sim_day, event, payload_json, fired)
 ---
 
 *Next step after sign-off: scaffold M0 (`apps/demo/` in this repo), seed the AZ payer scripts, then wire the agent (M1).*
+
+---
+
+## ADDENDUM v1.1 — Stack pivot to the existing Redwood foundation (2026-07-18)
+
+Mihir's Desktop session had already committed a **Redwood foundation** (`0c8cd18`): Prisma+SQLite schema (Practice, PayerApplication, ApprovalItem, AgentRun, AgentDefinition, ActivityEvent), a `launchDashboard` GraphQL SDL+service, an agent runtime with a provider boundary (`api/src/lib/agents/runtime.ts`), and design docs. Per founder direction ("if there isn't a difference use it"), **the build targets this foundation instead of a fresh Next.js app**. §2.1/§2.5 are superseded as follows; everything else in this spec (screen design, agent tools, state machine, touches, simulator, milestones, cut list) stands:
+
+- **Stack:** RedwoodJS 8 (existing) · Prisma + SQLite (existing) · GraphQL SDL/services instead of REST routes · Node 20 / yarn 4 workspaces (existing).
+- **Chat transport:** polling (2s), not SSE — chat turns run as `AgentRun` records; the UI polls for new messages. Consistent with the board's polling; removes the one reason Next.js was chosen.
+- **Data model:** extend the existing Prisma models rather than the §2.4 tables 1:1 — `ApprovalItem` absorbs `cards`, `ActivityEvent`/a new `StateTransition` absorbs `transitions`; add `EvalRecord`, `ScheduledEvent`, sim-clock fields.
+- **Agent lane:** unchanged in design (Claude API Tool Runner, `claude-opus-4-8`, 8 tools) — implemented as a new provider inside the existing `runtime.ts` boundary using `@anthropic-ai/sdk` (the scaffold's single-turn Agent SDK provider remains as a fallback).
+- **Routes → GraphQL:** `/api/state` → extended `launchDashboard` query · `/api/time`, `/api/reset`, `/api/cards/:id`, `/api/chat` → mutations.

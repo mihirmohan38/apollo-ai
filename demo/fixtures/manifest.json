@@ -1,0 +1,25 @@
+{
+  "fixturePack": "apollo-fictional-demo-v1",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-07-18T12:00:00.000Z",
+  "deterministicClock": "2026-07-18",
+  "fictional": true,
+  "warning": "DEMO DATA ONLY. No record represents a real person, practice, credential, contract, claim, payment, or payer response.",
+  "provenanceEnum": [
+    "LIVE_VERIFIED",
+    "IMPORTED_VERIFIED",
+    "IMPORTED_UNVERIFIED",
+    "SIMULATED",
+    "PROTOTYPE_DUMMY",
+    "DERIVED"
+  ],
+  "files": [
+    "catalog.json",
+    "new-clinic-lifecycle.json",
+    "existing-clinic-readiness.json"
+  ],
+  "scenarioIds": [
+    "SCENARIO-DEMO-NEW-CLINIC",
+    "SCENARIO-DEMO-EXISTING-CLINIC"
+  ]
+}

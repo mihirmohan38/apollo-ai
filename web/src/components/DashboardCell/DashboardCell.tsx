@@ -1,5 +1,7 @@
 import { useMutation } from '@redwoodjs/web'
 
+import ChatRail from 'src/components/ChatRail/ChatRail'
+
 export const QUERY = gql`
   query LaunchDashboardQuery {
     launchDashboard {
@@ -9,18 +11,7 @@ export const QUERY = gql`
         ownerName
         specialty
         location
-        launchPhase
-        daysToTarget
-      }
-      agents {
-        id
-        slug
-        name
-        purpose
-        status
-        autonomy
-        requiresApproval
-        model
+        simDay
       }
       payerApplications {
         id
@@ -31,55 +22,97 @@ export const QUERY = gql`
         expectedDays
         nextAction
         needsAttention
+        slaType
+        submittedAtDay
+        pastStates
+        clock {
+          type
+          label
+          daysRemaining
+          daysElapsed
+          overdue
+        }
       }
-      approvalItems {
+      pendingApprovalItems {
         id
-        agentSlug
         title
         summary
         evidence
-        confidence
+        touchId
+        cardType
+        minutesEst
         priority
-        status
-        dueAt
       }
-      recentRuns {
+      chatMessages {
         id
-        status
-        prompt
-        result
-        provider
-        model
+        role
+        content
         createdAt
-        agentDefinition {
-          id
-          name
-          slug
-        }
       }
-      activityEvents {
+      recentEvalRecords {
         id
-        actor
-        action
-        detail
+        title
+        touchId
+        decision
+        reasonCode
+        correctedJson
         createdAt
+      }
+      touchMeter {
+        touchesDone
+        touchesTotal
+        minutesSpent
+      }
+      recentTransitions {
+        id
+        payerName
+        fromState
+        event
+        toState
+        simDay
       }
     }
   }
 `
 
-const LAUNCH_AGENT_MUTATION = gql`
-  mutation LaunchAgentMutation($input: LaunchAgentInput!) {
-    launchAgent(input: $input) {
-      id
-      status
-      result
-      provider
-      model
-      createdAt
+const ADVANCE_TIME = gql`
+  mutation AdvanceTimeMutation($days: Int!) {
+    advanceTime(days: $days) {
+      practice {
+        id
+        simDay
+      }
     }
   }
 `
+
+const RESET_DEMO = gql`
+  mutation ResetDemoMutation {
+    resetDemo {
+      practice {
+        id
+        simDay
+      }
+    }
+  }
+`
+
+const DEV_SUBMIT = gql`
+  mutation DevSubmitMutation($payer: String!) {
+    devSubmitApplication(payer: $payer) {
+      practice {
+        id
+      }
+    }
+  }
+`
+
+// Poll the board every 2s (server is source of truth; consistent with chat).
+export const beforeQuery = (props: Record<string, unknown>) => ({
+  variables: props,
+  pollInterval: 2000,
+  fetchPolicy: 'cache-and-network' as const,
+})
 
 type Practice = {
   id: string
@@ -87,19 +120,15 @@ type Practice = {
   ownerName: string
   specialty: string
   location: string
-  launchPhase: string
-  daysToTarget: number
+  simDay: number
 }
 
-type Agent = {
-  id: string
-  slug: string
-  name: string
-  purpose: string
-  status: string
-  autonomy: string
-  requiresApproval: boolean
-  model?: string | null
+type PayerClock = {
+  type: string
+  label: string
+  daysRemaining: number | null
+  daysElapsed: number
+  overdue: boolean
 }
 
 type PayerApplication = {
@@ -111,83 +140,118 @@ type PayerApplication = {
   expectedDays: number
   nextAction: string
   needsAttention: boolean
+  slaType: string
+  submittedAtDay: number | null
+  pastStates: string[]
+  clock: PayerClock
 }
 
 type ApprovalItem = {
   id: string
-  agentSlug: string
   title: string
   summary: string
   evidence: string
-  confidence: number
+  touchId?: string | null
+  cardType: string
+  minutesEst: number
   priority: string
-  status: string
-  dueAt?: string | null
 }
 
-type AgentRun = {
+type ChatMessage = {
   id: string
-  status: string
-  prompt: string
-  result?: string | null
-  provider: string
-  model?: string | null
+  role: string
+  content: string
   createdAt: string
-  agentDefinition: Pick<Agent, 'id' | 'name' | 'slug'>
 }
 
-type ActivityEvent = {
+type EvalRecordEvidence = {
   id: string
-  actor: string
-  action: string
-  detail: string
+  title: string
+  touchId?: string | null
+  decision: string
+  reasonCode: string
+  correctedJson: string
   createdAt: string
+}
+
+type TouchMeter = {
+  touchesDone: number
+  touchesTotal: number
+  minutesSpent: number
+}
+
+type RecentTransition = {
+  id: string
+  payerName: string
+  fromState: string
+  event: string
+  toState: string
+  simDay: number
 }
 
 type DashboardData = {
   practice: Practice
-  agents: Agent[]
   payerApplications: PayerApplication[]
-  approvalItems: ApprovalItem[]
-  recentRuns: AgentRun[]
-  activityEvents: ActivityEvent[]
+  pendingApprovalItems: ApprovalItem[]
+  chatMessages: ChatMessage[]
+  recentEvalRecords: EvalRecordEvidence[]
+  touchMeter: TouchMeter
+  recentTransitions: RecentTransition[]
 }
 
 type SuccessProps = {
   launchDashboard: DashboardData
 }
 
-type LaunchAgentResult = {
-  launchAgent: Pick<AgentRun, 'id' | 'status' | 'result' | 'provider' | 'model'>
+const DISPLAY_NAMES: Record<string, string> = {
+  Medicare: 'Medicare',
+  AHCCCS: 'AHCCCS',
+  BCBSAZ: 'BCBS Arizona',
+  UHC: 'UnitedHealthcare',
+  Aetna: 'Aetna',
 }
 
-type LaunchAgentVariables = {
-  input: {
-    practiceId: string
-    agentSlug: string
-    prompt: string
-  }
+// State → board tone. LOADED_ACTIVE green, INFO_REQUESTED amber (per spec).
+const stateTone = (state: string): string => {
+  if (state === 'LOADED_ACTIVE') return 'active'
+  if (state === 'INFO_REQUESTED') return 'attention'
+  if (state === 'DENIED' || state === 'CLOSED_PANEL') return 'stopped'
+  if (state === 'CONTRACT_OFFERED' || state === 'RATE_REVIEW') return 'decision'
+  if (state === 'NOT_STARTED') return 'idle'
+  return 'progress'
 }
 
-const formatRelativeTime = (value: string) => {
-  const minutes = Math.max(
-    1,
-    Math.round((Date.now() - new Date(value).getTime()) / 60000)
-  )
+const shortState = (state: string): string =>
+  state.replace(/_/g, ' ').toLowerCase()
 
-  if (minutes < 60) return minutes + 'm ago'
-
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return hours + 'h ago'
-
-  return Math.round(hours / 24) + 'd ago'
+const clockText = (clock: PayerClock, state: string): string => {
+  if (state === 'LOADED_ACTIVE') return 'clock stopped'
+  if (clock.daysRemaining == null)
+    return 'clock starts when application is COMPLETE'
+  if (clock.overdue) return `${Math.abs(clock.daysRemaining)}d over target`
+  return `${clock.daysRemaining}d remaining`
 }
 
-const phaseLabels = [
-  'Foundation',
-  'Credentialing',
-  'Open panels',
-  'First payment',
+const HONESTY_LEDGER: { label: string; status: string; tone: string }[] = [
+  { label: 'NPPES provider verification', status: 'REAL', tone: 'real' },
+  { label: 'OIG LEIE exclusion check', status: 'REAL', tone: 'real' },
+  {
+    label: 'SAM.gov exclusion check',
+    status: 'REAL — key configured',
+    tone: 'real',
+  },
+  { label: 'State machine + SB 1291 SLA clocks', status: 'REAL', tone: 'real' },
+  {
+    label: 'Approval cards + eval capture',
+    status: 'REAL schema',
+    tone: 'real',
+  },
+  {
+    label: 'Payer submissions & responses',
+    status: 'MOCKED — simulator',
+    tone: 'mock',
+  },
+  { label: 'Rate benchmark table', status: 'MOCKED / sampled', tone: 'mock' },
 ]
 
 export const Loading = () => (
@@ -216,357 +280,183 @@ export const Failure = ({ error }: { error: Error }) => (
 export const Success = ({ launchDashboard }: SuccessProps) => {
   const {
     practice,
-    agents,
     payerApplications,
-    approvalItems,
-    recentRuns,
-    activityEvents,
+    pendingApprovalItems,
+    chatMessages,
+    recentEvalRecords,
+    touchMeter,
   } = launchDashboard
 
-  const [launchAgent, { loading: agentRunning, error: agentError }] =
-    useMutation<LaunchAgentResult, LaunchAgentVariables>(
-      LAUNCH_AGENT_MUTATION,
-      {
-        refetchQueries: [{ query: QUERY }],
-      }
-    )
+  const refetchQueries = [{ query: QUERY }]
+  const [advanceTime, { loading: advancing }] = useMutation(ADVANCE_TIME, {
+    refetchQueries,
+  })
+  const [resetDemo, { loading: resetting }] = useMutation(RESET_DEMO, {
+    refetchQueries,
+  })
+  const [devSubmit, { loading: submitting }] = useMutation(DEV_SUBMIT)
+  const showDevControls = import.meta.env.VITE_ENABLE_DEV_CONTROLS === 'true'
 
-  const runCredentialingCheck = () => {
-    void launchAgent({
-      variables: {
-        input: {
-          practiceId: practice.id,
-          agentSlug: 'credentialing',
-          prompt:
-            'Review the current launch workspace for credentialing blockers and identify the next human approval.',
-        },
-      },
-    })
+  const busy = advancing || resetting || submitting
+
+  const onAdvance = () => void advanceTime({ variables: { days: 7 } })
+  const onReset = () => void resetDemo()
+  const onSubmitAll = async () => {
+    const pending = payerApplications.filter((p) => p.state === 'NOT_STARTED')
+    for (const app of pending) {
+      // eslint-disable-next-line no-await-in-loop
+      await devSubmit({ variables: { payer: app.payerName } })
+    }
+    await advanceTime({ variables: { days: 0 } })
   }
 
+  const touchPct = Math.min(
+    100,
+    Math.round((touchMeter.touchesDone / touchMeter.touchesTotal) * 100)
+  )
+
   return (
-    <div className="app-shell">
-      <aside className="sidebar" aria-label="Primary navigation">
-        <a className="brand" href="/" aria-label="Apollo launch room">
+    <div className="board-shell">
+      <header className="board-header">
+        <div className="board-brand">
           <span className="brand-mark" aria-hidden="true">
             A
           </span>
-          <span>
+          <div className="board-persona">
             <strong>Apollo</strong>
-            <small>Practice operations</small>
-          </span>
-        </a>
-
-        <nav className="primary-nav">
-          <a className="nav-item active" href="#launch-room">
-            <span className="nav-glyph" aria-hidden="true">
-              ⌁
-            </span>
-            Launch room
-          </a>
-          <a className="nav-item" href="#approvals">
-            <span className="nav-glyph" aria-hidden="true">
-              ✓
-            </span>
-            Approvals
-            <span className="nav-count">{approvalItems.length}</span>
-          </a>
-          <a className="nav-item" href="#payers">
-            <span className="nav-glyph" aria-hidden="true">
-              ◎
-            </span>
-            Payers
-          </a>
-          <a className="nav-item" href="#agents">
-            <span className="nav-glyph" aria-hidden="true">
-              ◫
-            </span>
-            Agent team
-          </a>
-        </nav>
-
-        <div className="sidebar-foot">
-          <span className="environment-dot" aria-hidden="true" />
-          <span>
-            <strong>Local workspace</strong>
-            <small>Mock runtime connected</small>
-          </span>
-        </div>
-      </aside>
-
-      <main className="workspace" id="launch-room">
-        <header className="topbar">
-          <div>
-            <p className="eyebrow">Launch room</p>
-            <h1>{practice.name}</h1>
-            <p className="practice-meta">
+            <span>
               {practice.ownerName} · {practice.specialty} · {practice.location}
-            </p>
+            </span>
           </div>
-          <div className="topbar-actions">
-            <div
-              className="target-clock"
-              aria-label="Estimated days to first in-network visit"
-            >
-              <span>{practice.daysToTarget}</span>
-              <small>days to target</small>
-            </div>
+        </div>
+
+        <div className="board-controls" aria-label="Demo controls">
+          <div className="sim-clock" aria-label="Simulation day">
+            <span>Day {practice.simDay}</span>
+            <small>sim clock</small>
+          </div>
+          {showDevControls && (
             <button
-              className="primary-button"
+              className="control-button dev"
               type="button"
-              onClick={runCredentialingCheck}
-              disabled={agentRunning}
+              onClick={onSubmitAll}
+              disabled={busy}
+              title="Dev-only: fast-forward every payer to SUBMITTED"
             >
-              <span aria-hidden="true">✦</span>
-              {agentRunning ? 'Agent running…' : 'Run credentialing check'}
+              Submit all · dev
             </button>
-          </div>
-        </header>
-
-        {agentError && (
-          <div className="inline-error" role="alert">
-            Agent run failed: {agentError.message}
-          </div>
-        )}
-
-        <section
-          className="launch-track"
-          aria-labelledby="launch-progress-title"
-        >
-          <div className="section-heading compact">
-            <div>
-              <p className="eyebrow">Current plan</p>
-              <h2 id="launch-progress-title">Path to first in-network visit</h2>
-            </div>
-            <span className="phase-badge">Credentialing in progress</span>
-          </div>
-          <ol className="phase-list">
-            {phaseLabels.map((phase, index) => (
-              <li
-                className={
-                  index < 1 ? 'complete' : index === 1 ? 'current' : ''
-                }
-                key={phase}
-              >
-                <span className="phase-node">
-                  {index < 1 ? '✓' : index + 1}
-                </span>
-                <span>
-                  <strong>{phase}</strong>
-                  <small>
-                    {index === 0 && 'Core entity and intake ready'}
-                    {index === 1 && '4 payer applications moving'}
-                    {index === 2 && 'Directory and panel activation'}
-                    {index === 3 && 'Claim accepted and paid'}
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div className="dashboard-grid">
-          <section
-            className="panel payer-panel"
-            id="payers"
-            aria-labelledby="payer-title"
+          )}
+          <button
+            className="control-button"
+            type="button"
+            onClick={onAdvance}
+            disabled={busy}
           >
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">Four clocks running</p>
-                <h2 id="payer-title">Payer applications</h2>
-              </div>
-              <button className="text-button" type="button">
-                View all
-              </button>
-            </div>
-
-            <div className="payer-list">
-              {payerApplications.map((payer) => {
-                const progress = Math.min(
-                  100,
-                  Math.round((payer.daysInState / payer.expectedDays) * 100)
-                )
-
-                return (
-                  <article
-                    className={
-                      'payer-row' + (payer.needsAttention ? ' attention' : '')
-                    }
-                    key={payer.id}
-                  >
-                    <div className="payer-monogram" aria-hidden="true">
-                      {payer.payerName
-                        .split(' ')
-                        .map((word) => word[0])
-                        .join('')
-                        .slice(0, 2)}
-                    </div>
-                    <div className="payer-main">
-                      <div className="payer-title-line">
-                        <strong>{payer.payerName}</strong>
-                        {payer.needsAttention && (
-                          <span className="attention-label">Needs you</span>
-                        )}
-                      </div>
-                      <span>{payer.statusLabel}</span>
-                      <div
-                        className="progress-rail"
-                        aria-label={progress + '% of expected state duration'}
-                      >
-                        <span style={{ width: progress + '%' }} />
-                      </div>
-                    </div>
-                    <div className="payer-clock">
-                      <strong>{payer.daysInState}d</strong>
-                      <span>of ~{payer.expectedDays}d</span>
-                      <small>{payer.nextAction}</small>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          </section>
-
-          <section
-            className="panel approval-panel"
-            id="approvals"
-            aria-labelledby="approval-title"
+            + 7 days
+          </button>
+          <button
+            className="control-button ghost"
+            type="button"
+            onClick={onReset}
+            disabled={busy}
           >
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">Human decisions</p>
-                <h2 id="approval-title">Your approval queue</h2>
-              </div>
-              <span className="queue-count">{approvalItems.length}</span>
-            </div>
+            Reset
+          </button>
+        </div>
+      </header>
 
-            <div className="approval-list">
-              {approvalItems.map((item) => (
-                <article className="approval-card" key={item.id}>
-                  <div className="approval-topline">
-                    <span className={'priority ' + item.priority.toLowerCase()}>
-                      {item.priority === 'HIGH' ? 'Time-sensitive' : 'Review'}
+      <div className="board-body">
+        <ChatRail
+          practiceId={practice.id}
+          messages={chatMessages}
+          pendingApprovalItems={pendingApprovalItems}
+          recentEvalRecords={recentEvalRecords}
+        />
+
+        <main className="board-main" aria-label="Payer board">
+          <section className="payer-board">
+            {payerApplications.map((payer) => {
+              const tone = stateTone(payer.state)
+              return (
+                <article className={`payer-col ${tone}`} key={payer.id}>
+                  <header className="payer-col-head">
+                    <strong>
+                      {DISPLAY_NAMES[payer.payerName] ?? payer.payerName}
+                    </strong>
+                    {payer.needsAttention && (
+                      <span className="needs-you">Needs you</span>
+                    )}
+                  </header>
+
+                  <span className={`state-badge ${tone}`}>
+                    {payer.statusLabel}
+                  </span>
+
+                  {payer.pastStates.length > 0 && (
+                    <ol
+                      className="state-trail"
+                      aria-label="Application history"
+                    >
+                      {payer.pastStates.map((state, index) => (
+                        <li key={index}>{shortState(state)}</li>
+                      ))}
+                    </ol>
+                  )}
+
+                  <div className={`payer-clock-box ${payer.slaType}`}>
+                    <span className="clock-days">
+                      {clockText(payer.clock, payer.state)}
                     </span>
-                    <span className="confidence">
-                      {item.confidence}% confidence
+                    <span className="clock-label">
+                      {payer.slaType === 'statutory'
+                        ? `statutory SB 1291 · ${payer.clock.label}`
+                        : `typical · ${payer.clock.label.replace(
+                            /^typical\s*/,
+                            ''
+                          )}`}
                     </span>
                   </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.summary}</p>
-                  <div className="evidence-line">
-                    <span aria-hidden="true">↳</span>
-                    {item.evidence}
-                  </div>
-                  <div className="approval-actions">
-                    <button className="secondary-button" type="button">
-                      Review
-                    </button>
-                    <button className="approve-button" type="button">
-                      Approve
-                    </button>
-                  </div>
+
+                  <p className="payer-next">{payer.nextAction}</p>
                 </article>
-              ))}
-            </div>
+              )
+            })}
           </section>
 
-          <section
-            className="panel agents-panel"
-            id="agents"
-            aria-labelledby="agents-title"
-          >
-            <div className="section-heading">
+          <section className="touch-meter" aria-label="Physician touch meter">
+            <div className="touch-meter-top">
               <div>
-                <p className="eyebrow">Claude agent runtime</p>
-                <h2 id="agents-title">Agent team</h2>
+                <p className="eyebrow">Your time</p>
+                <strong>
+                  {touchMeter.touchesDone} of {touchMeter.touchesTotal} touches
+                  done
+                </strong>
               </div>
-              <span className="quiet-label">
-                {agents.filter((agent) => agent.status === 'ACTIVE').length}{' '}
-                active
+              <span className="touch-minutes">
+                {touchMeter.minutesSpent} min of your time so far
               </span>
             </div>
-            <div className="agent-grid">
-              {agents.map((agent) => (
-                <article className="agent-card" key={agent.id}>
-                  <div className="agent-card-top">
-                    <span
-                      className={'agent-state ' + agent.status.toLowerCase()}
-                    >
-                      {agent.status}
-                    </span>
-                    <span className="agent-symbol" aria-hidden="true">
-                      ✦
-                    </span>
-                  </div>
-                  <h3>{agent.name}</h3>
-                  <p>{agent.purpose}</p>
-                  <dl>
-                    <div>
-                      <dt>Autonomy</dt>
-                      <dd>{agent.autonomy}</dd>
-                    </div>
-                    <div>
-                      <dt>Gate</dt>
-                      <dd>
-                        {agent.requiresApproval
-                          ? 'Human approval'
-                          : 'Automatic'}
-                      </dd>
-                    </div>
-                  </dl>
-                </article>
-              ))}
+            <div className="touch-rail" aria-hidden="true">
+              <span style={{ width: `${touchPct}%` }} />
             </div>
           </section>
 
-          <section
-            className="panel activity-panel"
-            aria-labelledby="activity-title"
+          <footer
+            className="honesty-ledger"
+            aria-label="What is real vs mocked"
           >
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">Audit trail</p>
-                <h2 id="activity-title">Recent activity</h2>
-              </div>
-            </div>
-            <div className="activity-list">
-              {activityEvents.map((event) => (
-                <article className="activity-row" key={event.id}>
-                  <span className="activity-dot" aria-hidden="true" />
-                  <div>
-                    <div className="activity-title-line">
-                      <strong>{event.action}</strong>
-                      <time dateTime={event.createdAt}>
-                        {formatRelativeTime(event.createdAt)}
-                      </time>
-                    </div>
-                    <p>{event.detail}</p>
-                    <small>{event.actor}</small>
-                  </div>
-                </article>
+            <p className="eyebrow">Honesty ledger</p>
+            <ul>
+              {HONESTY_LEDGER.map((row) => (
+                <li key={row.label}>
+                  <span>{row.label}</span>
+                  <span className={`ledger-tag ${row.tone}`}>{row.status}</span>
+                </li>
               ))}
-            </div>
-            {recentRuns.length > 0 && (
-              <div className="last-run">
-                <span className="run-status" aria-hidden="true">
-                  ✓
-                </span>
-                <span>
-                  <strong>Last agent run</strong>
-                  <small>
-                    {recentRuns[0].agentDefinition.name} ·{' '}
-                    {recentRuns[0].provider}
-                  </small>
-                </span>
-                <time dateTime={recentRuns[0].createdAt}>
-                  {formatRelativeTime(recentRuns[0].createdAt)}
-                </time>
-              </div>
-            )}
-          </section>
-        </div>
-      </main>
+            </ul>
+          </footer>
+        </main>
+      </div>
     </div>
   )
 }

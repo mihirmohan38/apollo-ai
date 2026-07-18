@@ -1,0 +1,171 @@
+{
+  "id": "CATALOG-DEMO-APOLLO",
+  "provenance": "PROTOTYPE_DUMMY",
+  "fictional": true,
+  "payers": [
+    {
+      "id": "PAYER-DEMO-MEDICARE",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "Medicare",
+      "kind": "GOVERNMENT",
+      "channel": "PECOS to Noridian JF",
+      "clock": { "type": "INFORMATIONAL", "label": "Typical 15-90 days" }
+    },
+    {
+      "id": "PAYER-DEMO-AHCCCS",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "AHCCCS",
+      "kind": "GOVERNMENT",
+      "channel": "APEP",
+      "clock": { "type": "INFORMATIONAL", "label": "Typical about 60 days" }
+    },
+    {
+      "id": "PAYER-DEMO-BCBSAZ",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "BCBS Arizona",
+      "kind": "COMMERCIAL",
+      "channel": "Contract With Blue / credentialing portal",
+      "clock": { "type": "STATUTORY", "label": "AZ SB 1291: 60-day credential plus 30-day load from complete" }
+    },
+    {
+      "id": "PAYER-DEMO-UHC",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "UnitedHealthcare",
+      "kind": "COMMERCIAL",
+      "channel": "Onboard Pro",
+      "clock": { "type": "STATUTORY", "label": "AZ SB 1291: 60-day credential plus 30-day load from complete" }
+    },
+    {
+      "id": "PAYER-DEMO-AETNA",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "Aetna",
+      "kind": "COMMERCIAL",
+      "channel": "Join the Network",
+      "clock": { "type": "STATUTORY", "label": "AZ SB 1291: 60-day credential plus 30-day load from complete" }
+    },
+    {
+      "id": "PAYER-DEMO-MERCY",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "Mercy Care",
+      "kind": "AHCCCS_MCO",
+      "channel": "Mercy Care Network Management after AHCCCS enrollment",
+      "clock": { "type": "STATUTORY", "label": "AZ SB 1291 commercial/MCO lane when applicable" }
+    }
+  ],
+  "agents": [
+    {
+      "id": "AGENT-DEMO-CHIEF",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "chief-of-staff",
+      "domain": "CROSS_DOMAIN",
+      "autonomy": "ROUTE_AND_AUDIT",
+      "humanGate": "Routes consequential residue to the physician"
+    },
+    {
+      "id": "AGENT-DEMO-CREDENTIALING",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "credentialing",
+      "domain": "NETWORK",
+      "autonomy": "VERIFY_ASSEMBLE_CHASE",
+      "humanGate": "Apollo staff QA; physician signs and attests"
+    },
+    {
+      "id": "AGENT-DEMO-CONTRACTING",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "contracting",
+      "domain": "NETWORK",
+      "autonomy": "BENCHMARK_AND_DRAFT",
+      "humanGate": "Physician owns rate decision and signature"
+    },
+    {
+      "id": "AGENT-DEMO-CODING",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "coding",
+      "domain": "REVENUE",
+      "autonomy": "CONFIDENCE_GATED_SUGGESTION",
+      "humanGate": "Apollo coder reviews low-confidence output"
+    },
+    {
+      "id": "AGENT-DEMO-DENIALS",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "denials",
+      "domain": "REVENUE",
+      "autonomy": "TRIAGE_AND_DRAFT",
+      "humanGate": "Apollo staff files administrative appeals; physician signs clinical appeals"
+    },
+    {
+      "id": "AGENT-DEMO-FRONT",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "front-office",
+      "domain": "FRONT_OFFICE",
+      "autonomy": "PROTOTYPE_ONLY",
+      "humanGate": "Human handles sensitive patient exceptions"
+    },
+    {
+      "id": "AGENT-DEMO-COMPLIANCE",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "compliance",
+      "domain": "COMPLIANCE",
+      "autonomy": "TRACK_AND_PREPARE",
+      "humanGate": "Physician or principal attests and files"
+    },
+    {
+      "id": "AGENT-DEMO-GROWTH",
+      "provenance": "PROTOTYPE_DUMMY",
+      "slug": "growth",
+      "domain": "GROWTH",
+      "autonomy": "PROTOTYPE_ONLY",
+      "humanGate": "Physician approves capacity, spend, and messaging"
+    }
+  ],
+  "codeSystems": [
+    {
+      "id": "CODESYSTEM-DEMO-CPT-HCPCS",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "CPT/HCPCS example identifiers",
+      "labelStyle": "PARAPHRASED",
+      "licensingCaveat": "CPT is maintained and licensed by the American Medical Association (AMA). Labels in this fixture are deliberately paraphrased and are not official CPT descriptions.",
+      "codes": [
+        { "id": "CODE-DEMO-CPT-99213", "provenance": "PROTOTYPE_DUMMY", "identifier": "99213", "paraphrasedLabel": "Established-patient office visit, lower complexity example" },
+        { "id": "CODE-DEMO-CPT-99214", "provenance": "PROTOTYPE_DUMMY", "identifier": "99214", "paraphrasedLabel": "Established-patient office visit, moderate complexity example" },
+        { "id": "CODE-DEMO-CPT-99203", "provenance": "PROTOTYPE_DUMMY", "identifier": "99203", "paraphrasedLabel": "New-patient office visit example" },
+        { "id": "CODE-DEMO-HCPCS-G2211", "provenance": "PROTOTYPE_DUMMY", "identifier": "G2211", "paraphrasedLabel": "Longitudinal primary-care complexity add-on example" },
+        { "id": "CODE-DEMO-CPT-36415", "provenance": "PROTOTYPE_DUMMY", "identifier": "36415", "paraphrasedLabel": "Routine blood draw example" }
+      ]
+    },
+    {
+      "id": "CODESYSTEM-DEMO-ICD10CM",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "ICD-10-CM examples",
+      "licensingCaveat": "Examples are for synthetic workflow testing and do not constitute coding or clinical guidance.",
+      "codes": [
+        { "id": "CODE-DEMO-ICD-Z0000", "provenance": "PROTOTYPE_DUMMY", "identifier": "Z00.00", "paraphrasedLabel": "Routine adult exam example" },
+        { "id": "CODE-DEMO-ICD-I10", "provenance": "PROTOTYPE_DUMMY", "identifier": "I10", "paraphrasedLabel": "Hypertension example" },
+        { "id": "CODE-DEMO-ICD-E119", "provenance": "PROTOTYPE_DUMMY", "identifier": "E11.9", "paraphrasedLabel": "Type 2 diabetes example without a specified complication" },
+        { "id": "CODE-DEMO-ICD-J069", "provenance": "PROTOTYPE_DUMMY", "identifier": "J06.9", "paraphrasedLabel": "Acute upper-respiratory infection example" }
+      ]
+    },
+    {
+      "id": "CODESYSTEM-DEMO-MODIFIERS",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "Claim modifier examples",
+      "licensingCaveat": "Modifier use must be supported by encounter documentation and current payer policy.",
+      "codes": [
+        { "id": "CODE-DEMO-MOD-25", "provenance": "PROTOTYPE_DUMMY", "identifier": "25", "paraphrasedLabel": "Separately identifiable evaluation service example" },
+        { "id": "CODE-DEMO-MOD-59", "provenance": "PROTOTYPE_DUMMY", "identifier": "59", "paraphrasedLabel": "Distinct procedural service example" }
+      ]
+    },
+    {
+      "id": "CODESYSTEM-DEMO-CARC-RARC",
+      "provenance": "PROTOTYPE_DUMMY",
+      "name": "CARC/RARC denial examples",
+      "licensingCaveat": "Reason and remark codes are workflow examples; current official code lists govern production interpretation.",
+      "codes": [
+        { "id": "CODE-DEMO-CARC-16", "provenance": "PROTOTYPE_DUMMY", "identifier": "CO-16", "paraphrasedLabel": "Information needed to adjudicate is missing or invalid" },
+        { "id": "CODE-DEMO-CARC-50", "provenance": "PROTOTYPE_DUMMY", "identifier": "CO-50", "paraphrasedLabel": "Payer determined service was not medically necessary" },
+        { "id": "CODE-DEMO-RARC-N290", "provenance": "PROTOTYPE_DUMMY", "identifier": "N290", "paraphrasedLabel": "Rendering-provider identifier issue example" },
+        { "id": "CODE-DEMO-RARC-M127", "provenance": "PROTOTYPE_DUMMY", "identifier": "M127", "paraphrasedLabel": "Missing patient documentation example" }
+      ]
+    }
+  ]
+}

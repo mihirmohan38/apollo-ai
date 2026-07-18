@@ -22,12 +22,15 @@ model Practice {
   location       String
   launchPhase    String             @default("FOUNDATION")
   daysToTarget   Int                @default(120)
+  simDay         Int                @default(0)
+  graphJson      String             @default("{}")
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
   payerApps      PayerApplication[]
   approvalItems  ApprovalItem[]
   agentRuns      AgentRun[]
   activityEvents ActivityEvent[]
+  chatMessages   ChatMessage[]
 }
 
 model AgentDefinition {
@@ -65,38 +68,52 @@ model AgentRun {
 }
 
 model PayerApplication {
-  id            String   @id @default(cuid())
-  practiceId    String
-  payerName     String
-  state         String
-  statusLabel   String
-  daysInState   Int      @default(0)
-  expectedDays  Int
-  nextAction    String
-  needsAttention Boolean @default(false)
-  effectiveDate DateTime?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  practice      Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  id                String            @id @default(cuid())
+  practiceId        String
+  payerName         String
+  state             String
+  statusLabel       String
+  daysInState       Int               @default(0)
+  expectedDays      Int
+  nextAction        String
+  needsAttention    Boolean           @default(false)
+  effectiveDate     DateTime?
+  slaType           String            @default("informational")
+  slaCredentialDays Int?
+  slaLoadDays       Int?
+  submittedAtDay    Int?
+  artifactJson      String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  practice          Practice          @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  stateTransitions  StateTransition[]
+  scheduledEvents   ScheduledEvent[]
 
   @@unique([practiceId, payerName])
   @@index([practiceId, needsAttention])
 }
 
 model ApprovalItem {
-  id          String   @id @default(cuid())
-  practiceId  String
-  agentSlug   String
-  title       String
-  summary     String
-  evidence    String
-  confidence  Int
-  priority    String   @default("NORMAL")
-  status      String   @default("PENDING")
-  dueAt       DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  practice    Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  id           String       @id @default(cuid())
+  practiceId   String
+  agentSlug    String
+  title        String
+  summary      String
+  evidence     String
+  confidence   Int
+  priority     String       @default("NORMAL")
+  status       String       @default("PENDING")
+  dueAt        DateTime?
+  touchId      String?
+  cardType     String       @default("setup")
+  minutesEst   Int          @default(5)
+  payloadJson  String       @default("{}")
+  decision     String?
+  decidedAtDay Int?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  practice     Practice     @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  evalRecords  EvalRecord[]
 
   @@index([practiceId, status, priority])
 }
@@ -107,6 +124,57 @@ model ActivityEvent {
   actor      String
   action     String
   detail     String
+  createdAt  DateTime @default(now())
+  practice   Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+
+  @@index([practiceId, createdAt])
+}
+
+model StateTransition {
+  id                 String           @id @default(cuid())
+  payerApplicationId String
+  fromState          String
+  event              String
+  toState            String
+  simDay             Int
+  actor              String
+  createdAt          DateTime         @default(now())
+  payerApplication   PayerApplication @relation(fields: [payerApplicationId], references: [id], onDelete: Cascade)
+
+  @@index([payerApplicationId, createdAt])
+}
+
+model EvalRecord {
+  id              String       @id @default(cuid())
+  approvalItemId  String
+  surface         String
+  agentOutputJson String
+  correctedJson   String
+  reasonCode      String
+  createdAt       DateTime     @default(now())
+  approvalItem    ApprovalItem @relation(fields: [approvalItemId], references: [id], onDelete: Cascade)
+
+  @@index([approvalItemId, createdAt])
+}
+
+model ScheduledEvent {
+  id                 String           @id @default(cuid())
+  payerApplicationId String
+  atSimDay           Int
+  event              String
+  payloadJson        String           @default("{}")
+  fired              Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  payerApplication   PayerApplication @relation(fields: [payerApplicationId], references: [id], onDelete: Cascade)
+
+  @@index([payerApplicationId, atSimDay, fired])
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  practiceId String
+  role       String
+  content    String
   createdAt  DateTime @default(now())
   practice   Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
 

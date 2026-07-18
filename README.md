@@ -41,9 +41,9 @@ The current buildable interpretation is an operations room for a physician launc
 
 ### Current status
 
-- **Implemented locally:** Redwood web/API foundation, Prisma schema and migrations, seeded SQLite workspace, GraphQL launch dashboard, persisted agent runs, approval and payer-state models, audit events, and a production build.
-- **Implemented but credential-gated:** the Claude Agent SDK adapter. Local development defaults to a deterministic mock; a real run requires an Anthropic API key.
-- **Not yet live:** authentication, multi-tenancy, background jobs, NPPES/OIG/SAM verification, CAQH or payer-portal automation, EHR connections, and production hosting.
+- **Implemented locally:** Redwood web/API foundation, Prisma schema and migrations, seeded SQLite workspace, polling GraphQL launch dashboard, persisted chat and agent runs, eight chief-of-staff tools, approval and payer-state models, audit events, payer artifact assembly, and the scripted payer simulator.
+- **Implemented but credential/network-gated:** the Anthropic Messages Tool Runner and live public-source NPPES/OIG verification. SAM.gov is live only when `SAM_API_KEY` is configured. Deterministic mock and the original Claude Agent SDK no-tools fallback remain available.
+- **Not live:** real CAQH/PECOS/APEP/payer submissions, authentication, multi-tenancy, background jobs, EHR connections, and production hosting. Payer responses and rate samples are deliberately labeled simulations.
 - **Still being decided:** the initial geography, payer beachhead, operating model for human review, and which portions of the credentialing timeline are genuinely compressible.
 
 ### Stack
@@ -51,7 +51,7 @@ The current buildable interpretation is an operations room for a physician launc
 - RedwoodJS 8.9 with TypeScript
 - React web side and GraphQL API side
 - Prisma with local SQLite for zero-setup development
-- Claude Agent SDK adapter, with a deterministic mock runtime by default
+- Anthropic Messages Tool Runner, plus deterministic mock and Claude Agent SDK fallback providers
 - Public GitHub repository: [`mihirmohan38/apollo-ai`](https://github.com/mihirmohan38/apollo-ai)
 
 ### Start locally
@@ -78,13 +78,14 @@ yarn lint
 yarn rw test api --no-watch --runInBand
 ```
 
-### Enable Claude Agent SDK
+### Enable the M1 chief-of-staff Tool Runner
 
 Copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY`, and change:
 
 ```text
-AGENT_PROVIDER=claude-agent-sdk
-CLAUDE_MODEL=claude-sonnet-4-6
+AGENT_PROVIDER=anthropic-tool-runner
+CLAUDE_MODEL=claude-opus-4-8
+CLAUDE_MAX_TOKENS=64000
 ```
 
-The initial adapter runs without tools and caps each request at one turn. That is deliberate: external submissions, attestations, contracts, rates, and clinical decisions stay behind explicit human-controlled services as those workflows are built.
+The Tool Runner exposes exactly eight bounded tools. Live checks are labeled with their source and fallback mode; external submissions remain mocked; attestations, signatures, and rate decisions stay behind physician-touch gates. Set `AGENT_PROVIDER=claude-agent-sdk` only when you specifically want the original one-turn, no-tools fallback.

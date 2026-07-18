@@ -1,4 +1,4 @@
-import { executeAgent } from './runtime'
+import { executeAgent, executeChiefOfStaffTurn } from './runtime'
 
 describe('agent runtime', () => {
   const originalProvider = process.env.AGENT_PROVIDER
@@ -34,5 +34,24 @@ describe('agent runtime', () => {
         practiceContext: 'Local test',
       })
     ).rejects.toThrow('Unsupported agent provider')
+  })
+
+  it('counts malformed NPIs and advances only after exactly 10 digits', async () => {
+    process.env.AGENT_PROVIDER = 'mock'
+
+    const invalid = await executeChiefOfStaffTurn({
+      practiceId: 'practice-1',
+      messages: [{ role: 'user', content: 'My NPI is 12345' }],
+    })
+    expect(invalid.output).toContain(
+      'That has 5 digits; NPI must be exactly 10'
+    )
+
+    const valid = await executeChiefOfStaffTurn({
+      practiceId: 'practice-1',
+      messages: [{ role: 'user', content: '1234567890' }],
+    })
+    expect(valid.output).toContain('exact legal name of your practice entity')
+    expect(valid.output).toContain('No live verification occurred in mock mode')
   })
 })
